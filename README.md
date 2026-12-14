@@ -67,9 +67,9 @@ The brief gives prices for 2 and 4 employees only, so 3 employees is priced at Â
 
 ### What I would improve next
 
-- Connect real rating and payment services.
-- Let a customer resume on another device with an emailed link.
-- Test the edit panel with real small business owners.
+- Show the new price inside the edit panel as the customer types, so they never leave the panel. This needs a pricing service that answers instantly.
+- Let a customer resume on another device with an emailed link. Saving is in this browser only today.
+- Replace the simulated rating and payment with real services, and confirm the real price for 3 employees (we assumed Â£73.50, the midpoint of the two prices in the brief).
 
 ## Design decisions
 
