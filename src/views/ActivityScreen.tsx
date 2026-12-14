@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ChoiceCard } from '../components/ChoiceCard.tsx';
 import { FieldError } from '../components/FieldError.tsx';
+import { BannerSlot } from '../components/BannerSlot.tsx';
 import { FormActions } from '../components/FormActions.tsx';
 import { Progress } from '../components/Progress.tsx';
 import { ACTIVITY_OPTIONS } from '../data/options.ts';
@@ -14,7 +15,7 @@ const ERROR_ID = 'activity-error';
 const HINT_ID = 'activity-hint';
 
 /** Screen 1 (designs 1, M1 and P1). */
-export function ActivityScreen({ onBack, onNext }: ScreenProps) {
+export function ActivityScreen({ onBack, onNext, banner, onStartAgain }: ScreenProps) {
   const { answers, update } = useAnswers();
   const [showErrors, setShowErrors] = useState(false);
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -33,6 +34,7 @@ export function ActivityScreen({ onBack, onNext }: ScreenProps) {
   return (
     <form noValidate onSubmit={onSubmit}>
       <Progress {...progressFor('activity')!} />
+      <BannerSlot>{banner}</BannerSlot>
       <fieldset className="mt-xl min-w-0" aria-describedby={[HINT_ID, error && ERROR_ID].filter(Boolean).join(' ')}>
         <legend>
           <h1 tabIndex={-1} className="text-h1 text-primary">
@@ -65,7 +67,7 @@ export function ActivityScreen({ onBack, onNext }: ScreenProps) {
           ))}
         </div>
       </fieldset>
-      <FormActions onBack={onBack} />
+      <FormActions onBack={onBack} onStartAgain={onStartAgain} />
     </form>
   );
 }

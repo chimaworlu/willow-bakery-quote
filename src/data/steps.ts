@@ -16,7 +16,7 @@ export const STEPS = [
   { id: 'activity', act: 1, title: 'What does your business do?' },
   { id: 'details', act: 1, title: 'Tell us about your business' },
   { id: 'cover', act: 1, title: 'What do you want to cover?' },
-  { id: 'questionnaire', act: 1, title: 'A few questions' },
+  { id: 'questionnaire', act: 1, title: 'A few more questions' },
   { id: 'check', act: 1, title: 'Check your answers' },
   { id: 'generating', act: 1, title: 'Getting your price' },
   // Act 2: Fix the mistake
@@ -81,4 +81,30 @@ export function progressFor(id: StepId): { current: number; total: number; name:
   const current = PROGRESS_BY_STEP[id];
   if (!current) return null;
   return { current, total: PROGRESS_PARTS.length, name: PROGRESS_PARTS[current - 1] };
+}
+
+/**
+ * The sections on Check answers and the steps each Edit link walks through.
+ * Continue on the last step of a section returns straight to Check answers.
+ */
+export const EDIT_SECTIONS = {
+  business: ['activity', 'details'],
+  cover: ['cover'],
+  questions: ['questionnaire'],
+} as const satisfies Record<string, readonly StepId[]>;
+
+export type EditSection = keyof typeof EDIT_SECTIONS;
+
+/**
+ * Where Continue goes from `step`: the next step, or, while editing a
+ * section from Check answers, the next step in that section and then back
+ * to Check answers.
+ */
+export function continueFrom(step: StepId, editing: EditSection | null): StepId | null {
+  if (editing) {
+    const steps: readonly StepId[] = EDIT_SECTIONS[editing];
+    const index = steps.indexOf(step);
+    if (index >= 0) return steps[index + 1] ?? 'check';
+  }
+  return nextStep(step);
 }

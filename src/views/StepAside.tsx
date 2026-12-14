@@ -34,6 +34,20 @@ export function StepAside({ step }: { step: StepId }) {
     );
   }
 
+  if (step === 'check') {
+    return (
+      <SummaryCard title="What happens next">
+        <p className="mt-md text-body text-secondary">
+          We'll work out your monthly price. You'll see your cover again before you buy, and you can still make
+          changes.
+        </p>
+        <Alert title="You won't be charged yet" className="mt-lg">
+          Nothing is bought until you accept your quote and pay.
+        </Alert>
+      </SummaryCard>
+    );
+  }
+
   if (stepIndex(step) <= stepIndex('generating')) {
     // A row appears once its screen is done; cover shows live while choosing.
     const at = stepIndex(step);

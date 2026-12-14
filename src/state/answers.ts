@@ -1,10 +1,14 @@
 import { createContext, useContext } from 'react';
-import type { ActivityId, CoverId } from '../data/options.ts';
+import type { IsoDate } from '../data/facts.ts';
+import type { ActivityId, ClaimsId, CoverId } from '../data/options.ts';
 
 /**
  * Everything the person has told us, entered once and reused on every screen.
- * Plain JSON (strings, arrays, null) so it can be saved to localStorage later
- * with JSON.stringify and read back with JSON.parse.
+ * Plain JSON (strings, numbers, arrays, null) so it saves to localStorage as is.
+ *
+ * Fields that are typed keep the text exactly as typed (`...Text`), so an
+ * invalid entry is never lost, plus the parsed value (number or ISO date)
+ * when the text can be read, or null.
  */
 export type Answers = {
   activity: ActivityId | null;
@@ -14,6 +18,13 @@ export type Answers = {
   contactEmail: string;
   tradingSince: string;
   covers: CoverId[];
+  annualTurnoverText: string;
+  annualTurnover: number | null;
+  employeesText: string;
+  employees: number | null;
+  previousClaims: ClaimsId | null;
+  coverStartText: string;
+  coverStart: IsoDate | null;
 };
 
 /** No saved profile: every field starts empty. */
@@ -25,11 +36,27 @@ export const EMPTY_ANSWERS: Answers = {
   contactEmail: '',
   tradingSince: '',
   covers: [],
+  annualTurnoverText: '',
+  annualTurnover: null,
+  employeesText: '',
+  employees: null,
+  previousClaims: null,
+  coverStartText: '',
+  coverStart: null,
 };
+
+/** True once anything at all has been answered. */
+export function hasAnyAnswers(answers: Answers): boolean {
+  return (Object.keys(EMPTY_ANSWERS) as (keyof Answers)[]).some(
+    (key) => JSON.stringify(answers[key]) !== JSON.stringify(EMPTY_ANSWERS[key]),
+  );
+}
 
 export type AnswersContextValue = {
   answers: Answers;
   update: (patch: Partial<Answers>) => void;
+  /** Swap in a whole set of answers, e.g. empty ones after "Start a new quote". */
+  replace: (answers: Answers) => void;
 };
 
 export const AnswersContext = createContext<AnswersContextValue | null>(null);

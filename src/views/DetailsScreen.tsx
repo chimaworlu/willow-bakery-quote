@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { BannerSlot } from '../components/BannerSlot.tsx';
 import { FormActions } from '../components/FormActions.tsx';
 import { Progress } from '../components/Progress.tsx';
 import { TextField } from '../components/TextField.tsx';
@@ -12,7 +13,7 @@ import type { ScreenProps } from './screen.ts';
 const FIELD_IDS = { businessName: 'business-name', contactEmail: 'contact-email', tradingSince: 'trading-since' } as const;
 
 /** Screen 2 (designs 2 and P2). Activity was answered on screen 1 and is not asked again. */
-export function DetailsScreen({ onBack, onNext }: ScreenProps) {
+export function DetailsScreen({ onBack, onNext, banner, onStartAgain }: ScreenProps) {
   const { answers, update } = useAnswers();
   const [showErrors, setShowErrors] = useState(false);
   const errors = showErrors ? validateDetails(answers) : {};
@@ -33,6 +34,7 @@ export function DetailsScreen({ onBack, onNext }: ScreenProps) {
   return (
     <form noValidate onSubmit={onSubmit}>
       <Progress {...progressFor('details')!} />
+      <BannerSlot>{banner}</BannerSlot>
       <h1 tabIndex={-1} className="mt-xl text-h1 text-primary">
         Tell us about your business
       </h1>
@@ -92,7 +94,7 @@ export function DetailsScreen({ onBack, onNext }: ScreenProps) {
         />
       </div>
 
-      <FormActions onBack={onBack} />
+      <FormActions onBack={onBack} onStartAgain={onStartAgain} />
     </form>
   );
 }

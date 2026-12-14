@@ -7,25 +7,24 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
 };
 
-const base =
-  'inline-flex min-h-12 items-center justify-center gap-sm rounded-md text-button transition-colors ' +
-  'disabled:cursor-not-allowed';
+const base = 'inline-flex items-center justify-center gap-sm rounded-md transition-colors disabled:cursor-not-allowed';
 
 const variants = {
   primary:
-    'w-full px-xl py-md sm:w-auto bg-brand text-on-brand hover:bg-brand-hover ' +
+    'min-h-12 w-full px-xl py-md sm:w-auto text-button bg-brand text-on-brand hover:bg-brand-hover ' +
     'disabled:bg-disabled disabled:text-disabled',
   secondary:
-    'w-full px-xl py-md sm:w-auto border border-input bg-page text-primary hover:bg-subtle ' +
+    'min-h-12 w-full px-xl py-md sm:w-auto text-button border border-input bg-page text-primary hover:bg-subtle ' +
     'disabled:border-subtle disabled:bg-disabled disabled:text-disabled',
   tertiary:
-    'px-sm py-xs text-link underline underline-offset-[0.25em] hover:decoration-[0.125em] ' +
+    '-mx-sm px-sm py-xs text-body-strong text-link underline-offset-[0.25em] hover:underline ' +
     'disabled:text-disabled disabled:no-underline',
 } as const;
 
 /**
  * Primary and secondary are full width on phone and natural width from `sm` up.
- * Tertiary looks like a link. Loading disables the button and sets aria-busy;
+ * Tertiary looks like a link (as in P4 and design 5): no underline until hover,
+ * with padding (pulled back by a negative margin) so its focus ring has room. Loading disables the button and sets aria-busy;
  * pass the busy label ("Paying...") as children.
  */
 export function Button({

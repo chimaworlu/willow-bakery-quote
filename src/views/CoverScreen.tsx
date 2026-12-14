@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { Alert } from '../components/Alert.tsx';
 import { CoverCard } from '../components/CoverCard.tsx';
 import { FieldError } from '../components/FieldError.tsx';
+import { BannerSlot } from '../components/BannerSlot.tsx';
 import { FormActions } from '../components/FormActions.tsx';
 import { Progress } from '../components/Progress.tsx';
 import { TextField } from '../components/TextField.tsx';
@@ -17,7 +18,7 @@ const ERROR_ID = 'covers-error';
 const HINT_ID = 'covers-hint';
 
 /** Screen 3 (designs 3 and M3). Both covers can be chosen; at least one is needed. */
-export function CoverScreen({ onBack, onNext }: ScreenProps) {
+export function CoverScreen({ onBack, onNext, banner, onStartAgain }: ScreenProps) {
   const { answers, update } = useAnswers();
   const [showErrors, setShowErrors] = useState(false);
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -45,6 +46,7 @@ export function CoverScreen({ onBack, onNext }: ScreenProps) {
   return (
     <form noValidate onSubmit={onSubmit}>
       <Progress {...progressFor('cover')!} />
+      <BannerSlot>{banner}</BannerSlot>
       <fieldset className="mt-xl min-w-0" aria-describedby={[HINT_ID, error && ERROR_ID].filter(Boolean).join(' ')}>
         <legend>
           <h1 tabIndex={-1} className="text-h1 text-primary">
@@ -93,7 +95,7 @@ export function CoverScreen({ onBack, onNext }: ScreenProps) {
         Food or stock that goes off is not paid for by this policy.
       </Alert>
 
-      <FormActions onBack={onBack} />
+      <FormActions onBack={onBack} onStartAgain={onStartAgain} />
     </form>
   );
 }

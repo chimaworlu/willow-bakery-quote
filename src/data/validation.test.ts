@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { formatDateLong, parseDateInput } from './dates.ts';
 import {
   MESSAGES,
   digitsOnly,
   isValidEmail,
+  parseWholePounds,
   validateActivity,
+  validateCoverStart,
   validateCovers,
   validateDetails,
+  validateEmployees,
+  validateQuestions,
   validateTradingSince,
+  validateTurnover,
 } from './validation.ts';
 
 const valid = { businessName: 'Willow Bakery', contactEmail: 'alex@willowbakery.example', tradingSince: '2023' };
@@ -60,5 +66,50 @@ describe('validators', () => {
 
   it('never shows "Error:" in the message itself (it is a hidden prefix)', () => {
     for (const message of Object.values(MESSAGES)) expect(message).not.toMatch(/^Error/);
+  });
+});
+
+describe('screen 4 validators', () => {
+  it('employees: a whole number from 2 to 4', () => {
+    const cases: [string, string | null][] = [
+      ['1', 'We can only price 2 to 4 employees'],
+      ['2', null],
+      ['4', null],
+      ['5', 'We can only price 2 to 4 employees'],
+      ['2.5', 'Enter a whole number, like 4'],
+      ['-1', 'Enter a whole number, like 4'],
+      ['', 'Enter a whole number, like 4'],
+      ['abc', 'Enter a whole number, like 4'],
+    ];
+    for (const [typed, expected] of cases) expect(validateEmployees(typed), `"${typed}"`).toBe(expected);
+  });
+
+  it('turnover: positive whole pounds, with an optional £ and commas', () => {
+    expect(parseWholePounds('£180,000')).toBe(180000);
+    expect(parseWholePounds('180000')).toBe(180000);
+    expect(parseWholePounds(' £ 1,000 ')).toBe(1000);
+    for (const bad of ['180,00', '£180.50', '1,80,000', 'lots', '-5']) expect(parseWholePounds(bad), bad).toBeNull();
+    expect(validateTurnover('')).toBe('Enter your annual turnover');
+    expect(validateTurnover('£180.50')).toBe('Enter an amount in whole pounds, like £180,000');
+    expect(validateTurnover('£0')).toBe('Enter an amount more than £0');
+    expect(validateTurnover('£180,000')).toBeNull();
+  });
+
+  it('cover start: a real date, not before facts.today (7 December 2026)', () => {
+    expect(validateCoverStart('')).toBe('Enter the date you want cover to start');
+    expect(validateCoverStart('31 June 2027')).toBe('Enter a real date, like 7 December 2026');
+    expect(validateCoverStart('next week')).toBe('Enter a real date, like 7 December 2026');
+    expect(validateCoverStart('6 December 2026')).toBe('Cover cannot start before 7 December 2026');
+    for (const ok of ['7 December 2026', '7 dec 2026', '07/12/2026', '2026-12-07', '1 January 2027']) {
+      expect(validateCoverStart(ok), ok).toBeNull();
+    }
+    expect(parseDateInput('7 December 2026')).toBe('2026-12-07');
+    expect(formatDateLong('2026-12-07')).toBe('7 December 2026');
+  });
+
+  it('shows every screen 4 error at once, in page order', () => {
+    expect(
+      Object.keys(validateQuestions({ annualTurnoverText: '', employeesText: '5', previousClaims: null, coverStartText: '' })),
+    ).toEqual(['annualTurnover', 'employees', 'previousClaims', 'coverStart']);
   });
 });

@@ -40,6 +40,14 @@ export const COVER_OPTIONS = [
   },
 ] as const;
 
+/** Answers to "Have you made any business insurance claims before?" (design 4). */
+export const CLAIMS_OPTIONS = [
+  { id: 'no', label: 'No', description: 'I have not made any claims.' },
+  { id: 'yes', label: 'Yes', description: 'I have made a claim before.' },
+] as const;
+
+export type ClaimsId = (typeof CLAIMS_OPTIONS)[number]['id'];
+
 export type CoverId = (typeof COVER_OPTIONS)[number]['id'];
 
 /** "Public liability and business equipment", "Public liability", ... in the order shown. */

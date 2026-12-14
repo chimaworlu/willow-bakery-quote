@@ -1,13 +1,20 @@
-import { getStep, type StepId } from '../data/steps.ts';
+import type { ReactNode } from 'react';
+import { getStep, type EditSection, type StepId } from '../data/steps.ts';
 import { ActivityScreen } from './ActivityScreen.tsx';
+import { CheckAnswersScreen } from './CheckAnswersScreen.tsx';
 import { CoverScreen } from './CoverScreen.tsx';
 import { DetailsScreen } from './DetailsScreen.tsx';
+import { QuestionnaireScreen } from './QuestionnaireScreen.tsx';
 import { StepPlaceholder } from './StepPlaceholder.tsx';
 
 type StepViewProps = {
   step: StepId;
   onBack: (() => void) | null;
   onNext: (() => void) | null;
+  onEdit: (section: EditSection) => void;
+  /** Notice under the progress bar (Welcome back, Saved). */
+  banner?: ReactNode;
+  onStartAgain?: (() => void) | null;
 };
 
 /**
@@ -15,9 +22,9 @@ type StepViewProps = {
  * placeholder here as it is built; the `never` check makes a missing step a
  * type error.
  */
-export function StepView({ step, onBack, onNext }: StepViewProps) {
-  const props = { step: getStep(step), onBack, onNext };
-  const screen = { onBack, onNext: onNext ?? (() => {}) };
+export function StepView({ step, onBack, onNext, onEdit, banner, onStartAgain }: StepViewProps) {
+  const props = { step: getStep(step), onBack, onNext, banner };
+  const screen = { onBack, onNext: onNext ?? (() => {}), banner, onStartAgain };
 
   switch (step) {
     // Act 1: Get a price
@@ -28,9 +35,9 @@ export function StepView({ step, onBack, onNext }: StepViewProps) {
     case 'cover':
       return <CoverScreen {...screen} />;
     case 'questionnaire':
-      return <StepPlaceholder {...props} />;
+      return <QuestionnaireScreen {...screen} />;
     case 'check':
-      return <StepPlaceholder {...props} />;
+      return <CheckAnswersScreen {...screen} onEdit={onEdit} />;
     case 'generating':
       return <StepPlaceholder {...props} />;
     // Act 2: Fix the mistake

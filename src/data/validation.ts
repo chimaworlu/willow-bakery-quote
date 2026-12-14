@@ -1,9 +1,14 @@
-import { facts } from './facts.ts';
+import { formatDateLong, parseDateInput } from './dates.ts';
+import { facts, type IsoDate } from './facts.ts';
 import type { Answers } from '../state/answers.ts';
 
 /** Latest allowed "Trading since" year: the year of facts.today, never the real clock. */
 export const LATEST_TRADING_YEAR = Number(facts.today.slice(0, 4));
 export const EARLIEST_TRADING_YEAR = 1900;
+
+/** Employee numbers we can price (the prices in facts.ts are for 2 and 4). */
+export const MIN_EMPLOYEES = 2;
+export const MAX_EMPLOYEES = 4;
 
 /** Error messages. FieldError adds a visually hidden "Error: " before each. */
 export const MESSAGES = {
@@ -16,6 +21,15 @@ export const MESSAGES = {
   tradingSinceFuture: `The year cannot be after ${LATEST_TRADING_YEAR}`,
   tradingSinceTooEarly: `Enter a year from ${EARLIEST_TRADING_YEAR}`,
   covers: 'Choose at least one cover',
+  annualTurnoverMissing: 'Enter your annual turnover',
+  annualTurnoverFormat: 'Enter an amount in whole pounds, like £180,000',
+  annualTurnoverZero: 'Enter an amount more than £0',
+  employeesFormat: 'Enter a whole number, like 4',
+  employeesRange: `We can only price ${MIN_EMPLOYEES} to ${MAX_EMPLOYEES} employees`,
+  previousClaims: 'Choose whether you have made a claim before',
+  coverStartMissing: 'Enter the date you want cover to start',
+  coverStartFormat: 'Enter a real date, like 7 December 2026',
+  coverStartPast: `Cover cannot start before ${formatDateLong(facts.today)}`,
 } as const;
 
 /** Something, then @, then a domain with at least one dot. No spaces. */
@@ -57,4 +71,59 @@ export function validateDetails(answers: Pick<Answers, 'businessName' | 'contact
 
 export function validateCovers(answers: Pick<Answers, 'covers'>): string | null {
   return answers.covers.length > 0 ? null : MESSAGES.covers;
+}
+
+/** "£180,000", "180,000", "180000" (an optional £, commas between thousands) to a number, else null. */
+export function parseWholePounds(text: string): number | null {
+  const value = text.trim().replace(/^£\s*/, '');
+  if (!/^(\d{1,3}(,\d{3})+|\d+)$/.test(value)) return null;
+  return Number(value.replace(/,/g, ''));
+}
+
+/** A whole number of people ("4"), else null. Negative, fractional and text all give null. */
+export function parseWholeNumber(text: string): number | null {
+  const value = text.trim();
+  return /^\d+$/.test(value) ? Number(value) : null;
+}
+
+export function validateTurnover(text: string): string | null {
+  if (!text.trim()) return MESSAGES.annualTurnoverMissing;
+  const amount = parseWholePounds(text);
+  if (amount === null) return MESSAGES.annualTurnoverFormat;
+  if (amount <= 0) return MESSAGES.annualTurnoverZero;
+  return null;
+}
+
+export function validateEmployees(text: string): string | null {
+  const count = parseWholeNumber(text);
+  if (count === null) return MESSAGES.employeesFormat;
+  if (count < MIN_EMPLOYEES || count > MAX_EMPLOYEES) return MESSAGES.employeesRange;
+  return null;
+}
+
+/** Cover can start on facts.today or later, never the real clock. */
+export function validateCoverStart(text: string, today: IsoDate = facts.today): string | null {
+  if (!text.trim()) return MESSAGES.coverStartMissing;
+  const date = parseDateInput(text);
+  if (!date) return MESSAGES.coverStartFormat;
+  if (date < today) return MESSAGES.coverStartPast;
+  return null;
+}
+
+export type QuestionsField = 'annualTurnover' | 'employees' | 'previousClaims' | 'coverStart';
+export type QuestionsErrors = Partial<Record<QuestionsField, string>>;
+
+/** Screen 4. Errors come back in page order. */
+export function validateQuestions(
+  answers: Pick<Answers, 'annualTurnoverText' | 'employeesText' | 'previousClaims' | 'coverStartText'>,
+): QuestionsErrors {
+  const errors: QuestionsErrors = {};
+  const turnover = validateTurnover(answers.annualTurnoverText);
+  if (turnover) errors.annualTurnover = turnover;
+  const employees = validateEmployees(answers.employeesText);
+  if (employees) errors.employees = employees;
+  if (!answers.previousClaims) errors.previousClaims = MESSAGES.previousClaims;
+  const coverStart = validateCoverStart(answers.coverStartText);
+  if (coverStart) errors.coverStart = coverStart;
+  return errors;
 }

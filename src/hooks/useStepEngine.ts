@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { FIRST_STEP, isStepId, type StepId } from '../data/steps.ts';
+import { FIRST_STEP, STEPS, isStepId, stepIndex, type StepId } from '../data/steps.ts';
 
 type HistoryState = { step: StepId };
 
@@ -11,26 +11,32 @@ function readStep(state: unknown): StepId | null {
 /**
  * Holds the current step and keeps it in step with browser history.
  *
+ * - Starts at `initialStep` (step 1, or where a saved draft resumes). The
+ *   steps before it are added to history, so Back works from a resumed step
+ *   just as if the person had walked there.
  * - goTo(step) pushes a history entry, so the browser Back button returns to
  *   the previous step instead of leaving the site. The URL never changes.
  * - goBack() is the same as pressing the browser Back button.
  * - On every step change (not the first load) focus moves to the new h1
  *   inside `headingContainer`, so screen readers announce the new step.
  */
-export function useStepEngine(headingContainer: RefObject<HTMLElement | null>) {
-  // A reload keeps history.state, so the person stays on the same step.
-  const [step, setStep] = useState<StepId>(() => readStep(window.history.state) ?? FIRST_STEP);
+export function useStepEngine(headingContainer: RefObject<HTMLElement | null>, initialStep: StepId = FIRST_STEP) {
+  const [step, setStep] = useState<StepId>(initialStep);
 
   useEffect(() => {
-    // Tag the entry we arrived on, so popping back to it restores a step.
-    if (!readStep(window.history.state)) {
-      window.history.replaceState({ step: FIRST_STEP } satisfies HistoryState, '');
+    // Once per page load (StrictMode runs effects twice in dev): this entry
+    // becomes step 1, then one entry per step up to the starting step.
+    if (!seeded) {
+      seeded = true;
+      const path = STEPS.slice(0, stepIndex(initialStep) + 1).map((s) => s.id);
+      window.history.replaceState({ step: path[0] } satisfies HistoryState, '');
+      for (const id of path.slice(1)) window.history.pushState({ step: id } satisfies HistoryState, '');
     }
 
     const onPopState = (event: PopStateEvent) => setStep(readStep(event.state) ?? FIRST_STEP);
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [initialStep]);
 
   const goTo = useCallback((next: StepId) => {
     window.history.pushState({ step: next } satisfies HistoryState, '');
@@ -51,3 +57,6 @@ export function useStepEngine(headingContainer: RefObject<HTMLElement | null>) {
 
   return { step, goTo, goBack };
 }
+
+/** History is seeded once per page load. */
+let seeded = false;

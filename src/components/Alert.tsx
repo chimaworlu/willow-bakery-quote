@@ -9,22 +9,25 @@ type AlertProps = {
 };
 
 const styles = {
-  info: { box: 'border-default bg-subtle', icon: 'text-primary', Icon: InfoIcon, label: 'Information' },
-  success: { box: 'border-success bg-success-subtle', icon: 'text-success', Icon: SuccessIcon, label: 'Success' },
-  warning: { box: 'border-warning bg-warning-subtle', icon: 'text-warning', Icon: WarningIcon, label: 'Warning' },
-  error: { box: 'border-error bg-error-subtle', icon: 'text-error', Icon: ErrorIcon, label: 'Error' },
+  info: { box: 'border-default bg-subtle', tone: 'text-primary', Icon: InfoIcon, label: 'Information' },
+  success: { box: 'border-success bg-success-subtle', tone: 'text-success', Icon: SuccessIcon, label: 'Success' },
+  warning: { box: 'border-warning bg-warning-subtle', tone: 'text-warning', Icon: WarningIcon, label: 'Warning' },
+  error: { box: 'border-error bg-error-subtle', tone: 'text-error', Icon: ErrorIcon, label: 'Error' },
 } as const;
 
-/** A boxed message with an icon and a title. The kind is also given in words for screen readers. */
+/**
+ * A boxed message with an icon and a title. The icon and title take the
+ * variant's colour (as in P8); the kind is also given in words for screen readers.
+ */
 export function Alert({ variant = 'info', title, children, className = '' }: AlertProps) {
-  const { box, icon, Icon, label } = styles[variant];
+  const { box, tone, Icon, label } = styles[variant];
   return (
     <div className={`flex gap-md rounded-lg border p-lg ${box} ${className}`}>
-      <span className={`shrink-0 ${icon}`}>
+      <span className={`shrink-0 ${tone}`}>
         <Icon />
       </span>
       <div>
-        <p className="text-body-strong text-primary">
+        <p className={`text-body-strong ${tone}`}>
           <span className="sr-only">{label}: </span>
           {title}
         </p>
