@@ -84,4 +84,41 @@ describe('pricing', () => {
     expect(results.every((r) => r.ok)).toBe(true);
     expect(quotesCreated()).toBe(1);
   });
+
+  it('"Fail the next quote" still fails when a quote for the same answers is already stored', async () => {
+    const first = await settle(requestQuote(answers(3)));
+    expect(first.ok).toBe(true);
+    expect(quotesCreated()).toBe(1);
+
+    // Back to Check answers, switch on, submit the same answers again.
+    demoFailure.set(true);
+    let settled = false;
+    const failing = requestQuote(answers(3));
+    void failing.then(
+      () => (settled = true),
+      () => (settled = true),
+    );
+    // It waits the normal delay before failing, like a real request.
+    await vi.advanceTimersByTimeAsync(QUOTE_DELAY_MS - 100);
+    expect(settled).toBe(false);
+    // Repeated clicks while it is failing share the same request.
+    expect(requestQuote(answers(3))).toBe(failing);
+    const failed = await settle(failing);
+    expect(failed.ok).toBe(false);
+    expect(demoFailure.get()).toBe(false);
+
+    // Try again, clicked many times: exactly one new quote, not the old one.
+    const retries = [requestQuote(answers(3)), requestQuote(answers(3)), requestQuote(answers(3))];
+    const results = await Promise.all(retries.map(settle));
+    expect(results.every((r) => r.ok)).toBe(true);
+    const ids = new Set(results.map((r) => (r.ok ? r.value.id : '')));
+    expect(ids.size).toBe(1);
+    expect(ids.has(first.ok ? first.value.id : '')).toBe(false);
+    expect(quotesCreated()).toBe(2);
+
+    // And that new quote is now the stored one.
+    const stored = await requestQuote(answers(3));
+    expect(ids.has(stored.id)).toBe(true);
+    expect(quotesCreated()).toBe(2);
+  });
 });

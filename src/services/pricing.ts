@@ -113,50 +113,67 @@ function newId(): string {
  * Prices the answers. The same answers while a request is in flight get the
  * same promise; after success they get the stored quote at once. A failure
  * is not stored, so trying again makes one new request.
+ *
+ * The demo failure switch is checked before the stored quote, so it fails
+ * even for answers that already have a quote.
  */
 export function requestQuote(answers: Answers, delayMs = QUOTE_DELAY_MS): Promise<Quote> {
   const key = quoteKey(answers);
-  const done = ready.get(key);
-  if (done) return Promise.resolve(done);
+  // Repeated clicks share the request already running, failing or not.
   const pending = inFlight.get(key);
   if (pending) return pending;
+  if (failNext) return track(key, failOnce(key, delayMs));
+  const done = ready.get(key);
+  if (done) return Promise.resolve(done);
+  return track(key, makeQuote(answers, key, delayMs));
+}
 
-  const request = (async () => {
-    await wait(delayMs);
-    if (failNext) {
-      demoFailure.set(false); // One-shot: the next try works.
-      throw new QuoteError('The rating service did not answer.');
-    }
-    const monthlyPrice = monthlyPriceFor(answers.employees);
-    if (monthlyPrice === null || answers.employees === null) {
-      throw new QuoteError(`We cannot price ${answers.employees ?? 'no'} employees.`);
-    }
-    if (!answers.coverStart) throw new QuoteError('The cover start date is missing.');
-    const has = (id: CoverId) => answers.covers.includes(id);
-    const quote: Quote = {
-      id: newId(),
-      key,
-      employees: answers.employees as EmployeeCount,
-      monthlyPrice,
-      cover: {
-        covers: [...answers.covers],
-        publicLiabilityLimit: has('public-liability') ? facts.cover.publicLiabilityLimit : null,
-        equipmentCover: has('business-equipment') ? facts.cover.equipmentCover : null,
-        equipmentExcess: has('business-equipment') ? facts.cover.equipmentExcess : null,
-        exclusions: [...facts.cover.exclusions],
-        start: answers.coverStart,
-      },
-      createdAt: new Date().toISOString(),
-    };
-    ready.set(key, quote);
-    created += 1;
-    return quote;
-  })();
-
+/** Keeps the request in flight until it settles, so the same answers share it. */
+function track(key: string, request: Promise<Quote>): Promise<Quote> {
   inFlight.set(key, request);
   request.then(
     () => inFlight.delete(key),
     () => inFlight.delete(key),
   );
   return request;
+}
+
+/**
+ * The demo failure: waits the normal delay, then fails. The stored quote for
+ * these answers is dropped, so Try again makes one new quote, and the switch
+ * turns itself off, so it fails only once.
+ */
+async function failOnce(key: string, delayMs: number): Promise<Quote> {
+  await wait(delayMs);
+  ready.delete(key);
+  demoFailure.set(false);
+  throw new QuoteError('The rating service did not answer.');
+}
+
+async function makeQuote(answers: Answers, key: string, delayMs: number): Promise<Quote> {
+  await wait(delayMs);
+  const monthlyPrice = monthlyPriceFor(answers.employees);
+  if (monthlyPrice === null || answers.employees === null) {
+    throw new QuoteError(`We cannot price ${answers.employees ?? 'no'} employees.`);
+  }
+  if (!answers.coverStart) throw new QuoteError('The cover start date is missing.');
+  const has = (id: CoverId) => answers.covers.includes(id);
+  const quote: Quote = {
+    id: newId(),
+    key,
+    employees: answers.employees as EmployeeCount,
+    monthlyPrice,
+    cover: {
+      covers: [...answers.covers],
+      publicLiabilityLimit: has('public-liability') ? facts.cover.publicLiabilityLimit : null,
+      equipmentCover: has('business-equipment') ? facts.cover.equipmentCover : null,
+      equipmentExcess: has('business-equipment') ? facts.cover.equipmentExcess : null,
+      exclusions: [...facts.cover.exclusions],
+      start: answers.coverStart,
+    },
+    createdAt: new Date().toISOString(),
+  };
+  ready.set(key, quote);
+  created += 1;
+  return quote;
 }

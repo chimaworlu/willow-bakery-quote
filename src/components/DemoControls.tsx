@@ -45,27 +45,33 @@ export function DemoControls({ onReset }: DemoControlsProps) {
                   Fail the next quote
                 </p>
                 <p id={switchHintId} className="mt-xs text-small text-muted">
-                  The next quote request fails once, then this switches itself off.
+                  Fails the next quote once, then switches itself off.
                 </p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={failNext}
-                aria-labelledby={switchLabelId}
-                aria-describedby={switchHintId}
-                onClick={() => demoFailure.set(!failNext)}
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 transition-colors ${
-                  failNext ? 'border-inverse bg-inverse' : 'border-input bg-page'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`inline-block size-4 rounded-full transition-transform motion-reduce:transition-none ${
-                    failNext ? 'translate-x-6 bg-page' : 'translate-x-0.5 bg-inverse'
+              <div className="flex shrink-0 items-center gap-sm">
+                {/* Seen state. Screen readers get it from aria-checked, so it is hidden from them. */}
+                <span aria-hidden="true" className="text-small-strong text-primary">
+                  {failNext ? 'On' : 'Off'}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={failNext}
+                  aria-labelledby={switchLabelId}
+                  aria-describedby={switchHintId}
+                  onClick={() => demoFailure.set(!failNext)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 transition-colors ${
+                    failNext ? 'border-inverse bg-inverse' : 'border-input bg-page'
                   }`}
-                />
-              </button>
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block size-4 rounded-full transition-transform motion-reduce:transition-none ${
+                      failNext ? 'translate-x-6 bg-page' : 'translate-x-0.5 bg-inverse'
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
             <div>
               <button
