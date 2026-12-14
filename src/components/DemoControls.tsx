@@ -5,19 +5,20 @@ import { demoFailure, demoUpdateFailure, type DemoSwitch } from '../services/pri
 type DemoControlsProps = {
   /** Clears the saved draft and the quote and goes to step 1. */
   onReset: () => void;
-  /** Opens the Review notes panel (the footer's second link). */
-  onOpenReviewNotes: () => void;
+  /** Opens the Replay instructions panel (the footer's second link). */
+  onOpenReplayInstructions: () => void;
 };
 
 const FOOTER_LINK =
   '-mx-sm rounded-sm px-sm py-xs text-small text-muted underline underline-offset-[0.25em] hover:text-primary';
 
 /**
- * The page footer: quiet controls for demos and the Review notes link. Last
- * in the page, so last in the Tab order (Demo controls, then Review notes).
+ * The page footer: quiet controls for demos and the Replay instructions
+ * link. Last in the page, so last in the Tab order (Demo controls, then Replay
+ * instructions).
  * Only switches for features that exist.
  */
-export function DemoControls({ onReset, onOpenReviewNotes }: DemoControlsProps) {
+export function DemoControls({ onReset, onOpenReplayInstructions }: DemoControlsProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const titleId = useId();
@@ -35,8 +36,8 @@ export function DemoControls({ onReset, onOpenReviewNotes }: DemoControlsProps) 
           >
             Demo controls
           </button>
-          <button type="button" aria-haspopup="dialog" onClick={onOpenReviewNotes} className={FOOTER_LINK}>
-            Review notes
+          <button type="button" aria-haspopup="dialog" onClick={onOpenReplayInstructions} className={FOOTER_LINK}>
+            Replay instructions
           </button>
         </div>
         {open && (

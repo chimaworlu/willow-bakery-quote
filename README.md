@@ -21,7 +21,7 @@ npm run build    # type check and build
 - One page with no router: the steps swap in place and the browser Back button still works
 - Every fact (prices, dates, names, policy reference) comes from `src/data/facts.ts`
 
-## How to review this prototype
+## Replay instructions
 
 ### What this is
 
@@ -33,7 +33,7 @@ Alex Morgan enters 2 employees and gets £65 a month, then notices the mistake, 
 
 ### Details to enter
 
-All of them are in `src/data/facts.ts`: business name, activity, premises, address, contact, trading since, turnover, employees, previous claims, covers, equipment cover and cover start date. The Review notes link in the page footer lists them with their values.
+All of them are in `src/data/facts.ts`: business name, activity, premises, address, contact, trading since, turnover, employees, previous claims, covers, equipment cover and cover start date. The Replay instructions link in the page footer lists them with their values.
 
 ### How to reset
 
@@ -64,6 +64,12 @@ Each switch fails once and turns itself off, then Try again works.
 ### Assumptions
 
 The brief gives prices for 2 and 4 employees only, so 3 employees is priced at £73.50 (our midpoint). Answers are saved in this browser only, with no sign-in.
+
+### What I noticed
+
+- The mistake is the main moment. The customer enters 2 employees, then corrects it to 4, so the price changes after they already trusted it. I spent the most care on that moment, with both prices side by side and a plain reason.
+- Failures matter as much as the happy path. Every wait and every failure keeps the customer's answers and says what happens next.
+- The brief gives prices for 2 and 4 employees only, so I assumed £73.50 for 3 and said so.
 
 ### What I would improve next
 
