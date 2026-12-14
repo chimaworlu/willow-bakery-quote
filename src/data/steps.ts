@@ -76,11 +76,14 @@ const PROGRESS_BY_STEP: Partial<Record<StepId, number>> = {
   generating: 5,
 };
 
+/** Steps that share a part but show their own name (design 6). */
+const PROGRESS_NAME_BY_STEP: Partial<Record<StepId, string>> = { generating: 'Working out your quote' };
+
 /** Progress bar position (1 to 5) for a step, or null when the bar is not shown. */
 export function progressFor(id: StepId): { current: number; total: number; name: string } | null {
   const current = PROGRESS_BY_STEP[id];
   if (!current) return null;
-  return { current, total: PROGRESS_PARTS.length, name: PROGRESS_PARTS[current - 1] };
+  return { current, total: PROGRESS_PARTS.length, name: PROGRESS_NAME_BY_STEP[id] ?? PROGRESS_PARTS[current - 1] };
 }
 
 /**
@@ -107,4 +110,9 @@ export function continueFrom(step: StepId, editing: EditSection | null): StepId 
     if (index >= 0) return steps[index + 1] ?? 'check';
   }
   return nextStep(step);
+}
+
+/** False for steps shown in one centred column with no side panel (design 6). */
+export function hasAside(step: StepId): boolean {
+  return step !== 'generating';
 }

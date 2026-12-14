@@ -3,6 +3,9 @@ import { FIRST_STEP, STEPS, isStepId, stepIndex, type StepId } from '../data/ste
 
 type HistoryState = { step: StepId };
 
+/** Steps never added to history when it is rebuilt after a reload. */
+const TRANSIENT_STEPS = new Set<StepId>(['generating']);
+
 function readStep(state: unknown): StepId | null {
   const step = (state as Partial<HistoryState> | null)?.step;
   return isStepId(step) ? step : null;
@@ -28,7 +31,10 @@ export function useStepEngine(headingContainer: RefObject<HTMLElement | null>, i
     // becomes step 1, then one entry per step up to the starting step.
     if (!seeded) {
       seeded = true;
-      const path = STEPS.slice(0, stepIndex(initialStep) + 1).map((s) => s.id);
+      // "Working out your quote" is a moment, not a place to go back to.
+      const path = STEPS.slice(0, stepIndex(initialStep) + 1)
+        .map((s) => s.id)
+        .filter((id) => id === initialStep || !TRANSIENT_STEPS.has(id));
       window.history.replaceState({ step: path[0] } satisfies HistoryState, '');
       for (const id of path.slice(1)) window.history.pushState({ step: id } satisfies HistoryState, '');
     }
@@ -38,8 +44,14 @@ export function useStepEngine(headingContainer: RefObject<HTMLElement | null>, i
     return () => window.removeEventListener('popstate', onPopState);
   }, [initialStep]);
 
-  const goTo = useCallback((next: StepId) => {
-    window.history.pushState({ step: next } satisfies HistoryState, '');
+  /**
+   * Moves to `next`. With replace, the current history entry becomes `next`
+   * instead of adding one, so Back skips the step being left (used to leave
+   * "Working out your quote" once the quote is ready).
+   */
+  const goTo = useCallback((next: StepId, options?: { replace?: boolean }) => {
+    if (options?.replace) window.history.replaceState({ step: next } satisfies HistoryState, '');
+    else window.history.pushState({ step: next } satisfies HistoryState, '');
     setStep(next);
   }, []);
 

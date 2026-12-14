@@ -48,7 +48,7 @@ export function StepAside({ step }: { step: StepId }) {
     );
   }
 
-  if (stepIndex(step) <= stepIndex('generating')) {
+  if (stepIndex(step) < stepIndex('generating')) {
     // A row appears once its screen is done; cover shows live while choosing.
     const at = stepIndex(step);
     const rows = [

@@ -1,12 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from './components/Alert.tsx';
+import { DemoControls } from './components/DemoControls.tsx';
 import { Header } from './components/Header.tsx';
 import { PageLayout } from './components/PageLayout.tsx';
-import { EDIT_SECTIONS, FIRST_STEP, continueFrom, previousStep, progressFor, type EditSection, type StepId } from './data/steps.ts';
+import {
+  EDIT_SECTIONS,
+  FIRST_STEP,
+  continueFrom,
+  hasAside,
+  previousStep,
+  progressFor,
+  type EditSection,
+  type StepId,
+} from './data/steps.ts';
 import { useStepEngine } from './hooks/useStepEngine.ts';
+import { demoFailure, forgetQuotes, rememberQuote, type Quote } from './services/pricing.ts';
 import { AnswersProvider } from './state/AnswersProvider.tsx';
 import { hasAnyAnswers, useAnswers } from './state/answers.ts';
-import { nextUnfinishedStep } from './state/resume.ts';
+import { resumeStep } from './state/resume.ts';
 import { loadDraft, resetDraft, saveDraft, type Draft } from './state/storage.ts';
 import { StepAside } from './views/StepAside.tsx';
 import { StepView } from './views/StepView.tsx';
@@ -25,20 +36,23 @@ export default function App() {
   // Read the saved draft once, before the first render.
   const [draft] = useState<Draft | null>(() => {
     const saved = loadDraft();
-    return saved && hasAnyAnswers(saved.answers) ? saved : null;
+    if (!saved || !hasAnyAnswers(saved.answers)) return null;
+    // Same answers after a reload reuse the saved quote instead of making another.
+    if (saved.quote) rememberQuote(saved.quote);
+    return saved;
   });
 
   return (
-    <AnswersProvider initial={draft?.answers}>
+    <AnswersProvider initial={draft?.answers} initialQuote={draft?.quote}>
       <Journey resumed={draft !== null} />
     </AnswersProvider>
   );
 }
 
 function Journey({ resumed }: { resumed: boolean }) {
-  const { answers, replace } = useAnswers();
+  const { answers, replace, quote, setQuote } = useAnswers();
   const mainRef = useRef<HTMLElement>(null);
-  const [initialStep] = useState<StepId>(() => (resumed ? nextUnfinishedStep(answers) : FIRST_STEP));
+  const [initialStep] = useState<StepId>(() => (resumed ? resumeStep(answers, quote) : FIRST_STEP));
   const { step, goTo, goBack } = useStepEngine(mainRef, initialStep);
 
   // The edit panel is not a step: it will open over the current step. Unused for now.
@@ -47,24 +61,33 @@ function Journey({ resumed }: { resumed: boolean }) {
   const [editing, setEditing] = useState<EditSection | null>(null);
   const [notice, setNotice] = useState<Notice>(() => (resumed ? { kind: 'welcome', step: initialStep } : null));
   const shown = notice?.step === step ? notice.kind : null;
+  // Text for the page's polite live region (screen 6 progress and result).
+  const [announcement, setAnnouncement] = useState('');
 
-  // Save after every change of answers or step (nothing to save until something is answered).
+  // Save after every change of answers, quote or step (nothing to save until something is answered).
   useEffect(() => {
-    if (hasAnyAnswers(answers)) saveDraft({ step, answers });
-  }, [answers, step]);
+    if (hasAnyAnswers(answers)) saveDraft({ step, answers, quote });
+  }, [answers, quote, step]);
 
   const onSave = useCallback(() => {
     // Saves as is, unfinished or invalid fields included: no validation here.
-    setNotice({ kind: saveDraft({ step, answers }) ? 'saved' : 'save-failed', step });
-  }, [step, answers]);
+    setNotice({ kind: saveDraft({ step, answers, quote }) ? 'saved' : 'save-failed', step });
+  }, [step, answers, quote]);
 
-  const onStartAgain = useCallback(() => {
+  const startOver = useCallback(() => {
     const fresh = resetDraft();
+    forgetQuotes();
     replace(fresh.answers);
+    setQuote(fresh.quote);
     setEditing(null);
     setNotice(null);
     goTo(fresh.step);
-  }, [replace, goTo]);
+  }, [replace, setQuote, goTo]);
+
+  const onResetDemo = useCallback(() => {
+    demoFailure.set(false);
+    startOver();
+  }, [startOver]);
 
   const onEdit = useCallback(
     (section: EditSection) => {
@@ -72,6 +95,15 @@ function Journey({ resumed }: { resumed: boolean }) {
       goTo(EDIT_SECTIONS[section][0]);
     },
     [goTo],
+  );
+
+  const onQuoteReady = useCallback(
+    (ready: Quote) => {
+      setQuote(ready);
+      // Replace "Working out your quote" in history, so Back from the quote goes to Check answers.
+      goTo('quote', { replace: true });
+    },
+    [setQuote, goTo],
   );
 
   const next = continueFrom(step, editing);
@@ -91,8 +123,9 @@ function Journey({ resumed }: { resumed: boolean }) {
       </Alert>
     ) : shown === 'saved' ? (
       <Alert variant="success" title="Your answers are saved">
-        You can close this page any time. We will bring you back to step {resumeNumber(nextUnfinishedStep(answers))} in
-        this browser.
+        You can close this page any time. We will bring you back to{' '}
+        {resumeStep(answers, quote) === 'quote' ? 'your quote' : `step ${resumeNumber(resumeStep(answers, quote))}`} in this
+        browser.
       </Alert>
     ) : shown === 'save-failed' ? (
       <Alert variant="warning" title="We could not save your answers">
@@ -103,7 +136,7 @@ function Journey({ resumed }: { resumed: boolean }) {
   return (
     <>
       <Header mainId={MAIN_ID} onSave={onSave} />
-      <PageLayout mainId={MAIN_ID} mainRef={mainRef} aside={<StepAside step={step} />}>
+      <PageLayout mainId={MAIN_ID} mainRef={mainRef} aside={hasAside(step) ? <StepAside step={step} /> : undefined}>
         <div data-edit-open={editOpen}>
           <StepView
             key={step}
@@ -112,10 +145,18 @@ function Journey({ resumed }: { resumed: boolean }) {
             onNext={onNext}
             onEdit={onEdit}
             banner={banner}
-            onStartAgain={shown === 'welcome' ? onStartAgain : null}
+            onStartAgain={shown === 'welcome' ? startOver : null}
+            quote={quote}
+            onQuoteReady={onQuoteReady}
+            onCheckAnswers={() => goTo('check')}
+            announce={setAnnouncement}
           />
         </div>
       </PageLayout>
+      <p role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
+      <DemoControls onReset={onResetDemo} />
     </>
   );
 }

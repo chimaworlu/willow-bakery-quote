@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { IsoDate } from '../data/facts.ts';
 import type { ActivityId, ClaimsId, CoverId } from '../data/options.ts';
+import type { Quote } from '../services/pricing.ts';
 
 /**
  * Everything the person has told us, entered once and reused on every screen.
@@ -57,6 +58,12 @@ export type AnswersContextValue = {
   update: (patch: Partial<Answers>) => void;
   /** Swap in a whole set of answers, e.g. empty ones after "Start a new quote". */
   replace: (answers: Answers) => void;
+  /**
+   * The quote for the current answers, or null. A quote priced for other
+   * answers (they changed since) is never returned: it is discarded.
+   */
+  quote: Quote | null;
+  setQuote: (quote: Quote | null) => void;
 };
 
 export const AnswersContext = createContext<AnswersContextValue | null>(null);

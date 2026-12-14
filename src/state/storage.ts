@@ -1,13 +1,15 @@
 import { parseDateInput } from '../data/dates.ts';
+import { facts } from '../data/facts.ts';
 import { ACTIVITY_OPTIONS, CLAIMS_OPTIONS, COVER_OPTIONS } from '../data/options.ts';
 import { FIRST_STEP, isStepId, type StepId } from '../data/steps.ts';
 import { parseWholeNumber, parseWholePounds } from '../data/validation.ts';
+import { quoteKey, type Quote } from '../services/pricing.ts';
 import { EMPTY_ANSWERS, type Answers } from './answers.ts';
 
 /** Bump the version in the key if the saved shape ever changes. */
 export const STORAGE_KEY = 'willow-quote-v1';
 
-export type Draft = { step: StepId; answers: Answers };
+export type Draft = { step: StepId; answers: Answers; quote: Quote | null };
 
 /** The bits of Storage we use, so tests can pass a fake. */
 export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -55,6 +57,37 @@ export function sanitizeAnswers(raw: unknown): Answers {
   };
 }
 
+const isNumberOrNull = (value: unknown) => value === null || (typeof value === 'number' && Number.isFinite(value));
+
+/**
+ * A saved quote, if it is whole and was priced for these answers; else null.
+ * Never trusts the stored price: it must match facts.ts for the employees.
+ */
+export function sanitizeQuote(raw: unknown, answers: Answers): Quote | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const q = raw as Record<string, unknown>;
+  const cover = (q.cover && typeof q.cover === 'object' ? q.cover : null) as Record<string, unknown> | null;
+  const employees = q.employees;
+  if (
+    typeof q.id !== 'string' ||
+    typeof q.key !== 'string' ||
+    q.key !== quoteKey(answers) ||
+    (employees !== 2 && employees !== 3 && employees !== 4) ||
+    q.monthlyPrice !== facts.monthlyPrice[employees] ||
+    typeof q.createdAt !== 'string' ||
+    !cover ||
+    !Array.isArray(cover.covers) ||
+    !Array.isArray(cover.exclusions) ||
+    !isNumberOrNull(cover.publicLiabilityLimit) ||
+    !isNumberOrNull(cover.equipmentCover) ||
+    !isNumberOrNull(cover.equipmentExcess) ||
+    typeof cover.start !== 'string'
+  ) {
+    return null;
+  }
+  return raw as Quote;
+}
+
 /** The saved draft, or null when there is none, storage is blocked or the data is corrupt. */
 export function loadDraft(storage: DraftStorage | null = browserStorage()): Draft | null {
   try {
@@ -62,9 +95,10 @@ export function loadDraft(storage: DraftStorage | null = browserStorage()): Draf
     if (!stored) return null;
     const parsed: unknown = JSON.parse(stored);
     if (!parsed || typeof parsed !== 'object' || !('answers' in parsed)) return null;
-    const { step, answers } = parsed as { step?: unknown; answers?: unknown };
+    const { step, answers, quote } = parsed as { step?: unknown; answers?: unknown; quote?: unknown };
     if (!answers || typeof answers !== 'object') return null;
-    return { step: isStepId(step) ? step : FIRST_STEP, answers: sanitizeAnswers(answers) };
+    const clean = sanitizeAnswers(answers);
+    return { step: isStepId(step) ? step : FIRST_STEP, answers: clean, quote: sanitizeQuote(quote, clean) };
   } catch {
     return null;
   }
@@ -96,5 +130,5 @@ export function clearDraft(storage: DraftStorage | null = browserStorage()): voi
  */
 export function resetDraft(storage: DraftStorage | null = browserStorage()): Draft {
   clearDraft(storage);
-  return { step: FIRST_STEP, answers: { ...EMPTY_ANSWERS, covers: [] } };
+  return { step: FIRST_STEP, answers: { ...EMPTY_ANSWERS, covers: [] }, quote: null };
 }

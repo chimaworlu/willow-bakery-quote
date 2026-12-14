@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ANSWERS, hasAnyAnswers, type Answers } from './answers.ts';
-import { nextUnfinishedStep } from './resume.ts';
+import { quoteKey, type Quote } from '../services/pricing.ts';
+import { nextUnfinishedStep, resumeStep } from './resume.ts';
 import { STORAGE_KEY, clearDraft, loadDraft, resetDraft, saveDraft, type DraftStorage } from './storage.ts';
 
 const complete: Answers = {
@@ -62,8 +63,8 @@ describe('next unfinished step', () => {
 describe('draft storage', () => {
   it('saves and loads answers and the step', () => {
     const storage = memoryStorage();
-    expect(saveDraft({ step: 'questionnaire', answers: complete }, storage)).toBe(true);
-    expect(loadDraft(storage)).toEqual({ step: 'questionnaire', answers: complete });
+    expect(saveDraft({ step: 'questionnaire', answers: complete, quote: null }, storage)).toBe(true);
+    expect(loadDraft(storage)).toEqual({ step: 'questionnaire', answers: complete, quote: null });
   });
 
   it('gives null when nothing is saved', () => {
@@ -95,18 +96,74 @@ describe('draft storage', () => {
 
   it('never throws when storage is blocked', () => {
     expect(loadDraft(blocked)).toBeNull();
-    expect(saveDraft({ step: 'activity', answers: complete }, blocked)).toBe(false);
+    expect(saveDraft({ step: 'activity', answers: complete, quote: null }, blocked)).toBe(false);
     expect(() => clearDraft(blocked)).not.toThrow();
     expect(resetDraft(blocked).step).toBe('activity');
   });
 
   it('resetDraft clears storage and returns empty answers at step 1', () => {
     const storage = memoryStorage();
-    saveDraft({ step: 'check', answers: complete }, storage);
+    saveDraft({ step: 'check', answers: complete, quote: null }, storage);
     const fresh = resetDraft(storage);
     expect(storage.data[STORAGE_KEY]).toBeUndefined();
-    expect(fresh).toEqual({ step: 'activity', answers: EMPTY_ANSWERS });
+    expect(fresh).toEqual({ step: 'activity', answers: EMPTY_ANSWERS, quote: null });
     expect(hasAnyAnswers(fresh.answers)).toBe(false);
     expect(hasAnyAnswers(complete)).toBe(true);
+  });
+});
+
+describe('resume with a quote', () => {
+  const quote: Quote = {
+    id: 'QUOTE-TEST',
+    key: quoteKey(complete),
+    employees: 2,
+    monthlyPrice: 65,
+    cover: {
+      covers: ['public-liability', 'business-equipment'],
+      publicLiabilityLimit: 1_000_000,
+      equipmentCover: 15_000,
+      equipmentExcess: 250,
+      exclusions: ['Stock spoilage'],
+      start: '2026-12-07',
+    },
+    createdAt: '2026-12-07T10:00:00.000Z',
+  };
+
+  it('a ready quote resumes at step 7; complete answers without one at Check answers', () => {
+    expect(resumeStep(complete, quote)).toBe('quote');
+    expect(resumeStep(complete, null)).toBe('check');
+  });
+
+  it('a quote for answers that have since changed is ignored', () => {
+    expect(resumeStep({ ...complete, employeesText: '4', employees: 4 }, quote)).toBe('check');
+    expect(resumeStep({ ...complete, covers: [] }, quote)).toBe('cover');
+  });
+
+  it('saves and loads the quote with the draft', () => {
+    const storage = memoryStorage();
+    saveDraft({ step: 'quote', answers: complete, quote }, storage);
+    expect(loadDraft(storage)).toEqual({ step: 'quote', answers: complete, quote });
+  });
+
+  it('a request that was still loading was never saved, so it counts as not made', () => {
+    const storage = memoryStorage();
+    saveDraft({ step: 'generating', answers: complete, quote: null }, storage);
+    const draft = loadDraft(storage)!;
+    expect(resumeStep(draft.answers, draft.quote)).toBe('check');
+  });
+
+  it('drops a corrupt, tampered or stale quote but keeps the answers', () => {
+    for (const bad of [
+      'nonsense',
+      { ...quote, monthlyPrice: 1 },
+      { ...quote, employees: 9 },
+      { ...quote, key: 'other answers' },
+      { ...quote, cover: null },
+    ]) {
+      const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify({ step: 'quote', answers: complete, quote: bad }) });
+      const draft = loadDraft(storage)!;
+      expect(draft.quote).toBeNull();
+      expect(draft.answers).toEqual(complete);
+    }
   });
 });

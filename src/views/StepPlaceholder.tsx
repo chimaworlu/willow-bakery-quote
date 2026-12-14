@@ -8,10 +8,12 @@ type StepPlaceholderProps = {
   onBack: (() => void) | null;
   onNext: (() => void) | null;
   banner?: ReactNode;
+  /** Extra content under the intro line, e.g. the monthly price on step 7. */
+  children?: ReactNode;
 };
 
 /** Stand-in for a step's real screen until it is built. */
-export function StepPlaceholder({ step, onBack, onNext, banner }: StepPlaceholderProps) {
+export function StepPlaceholder({ step, onBack, onNext, banner, children }: StepPlaceholderProps) {
   return (
     <>
       <BannerSlot>{banner}</BannerSlot>
@@ -21,6 +23,7 @@ export function StepPlaceholder({ step, onBack, onNext, banner }: StepPlaceholde
       <p className="mt-md text-body-lg text-secondary">
         Act {step.act}: {ACTS[step.act]}. Step {stepIndex(step.id) + 1} of {STEPS.length}.
       </p>
+      {children}
       <div className="mt-xl flex flex-col gap-md sm:flex-row">
         {onBack && (
           <Button variant="secondary" onClick={onBack}>
