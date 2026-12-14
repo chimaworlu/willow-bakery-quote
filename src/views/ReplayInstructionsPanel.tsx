@@ -3,7 +3,7 @@ import { Drawer } from '../components/Drawer.tsx';
 import { formatDateLong } from '../data/dates.ts';
 import { facts, formatGBP } from '../data/facts.ts';
 
-type ReviewNotesPanelProps = {
+type ReplayInstructionsPanelProps = {
   onClose: () => void;
 };
 
@@ -39,10 +39,10 @@ function List({ children }: { children: ReactNode }) {
   return <ul className="mt-sm flex list-disc flex-col gap-xs pl-xl">{children}</ul>;
 }
 
-/** Footer "Review notes": how to walk through the prototype, in the shared Drawer. */
-export function ReviewNotesPanel({ onClose }: ReviewNotesPanelProps) {
+/** Footer "Replay instructions": how to walk through the prototype, in the shared Drawer. */
+export function ReplayInstructionsPanel({ onClose }: ReplayInstructionsPanelProps) {
   return (
-    <Drawer title="How to review this prototype" onClose={onClose}>
+    <Drawer title="Replay instructions" onClose={onClose}>
       <Section title="What this is">
         <p>
           A prototype of the {business.name} quote-to-purchase journey, from the first question to the purchase
@@ -108,6 +108,24 @@ export function ReviewNotesPanel({ onClose }: ReviewNotesPanelProps) {
           The brief gives prices for {initial} and {corrected} employees only, so 3 employees is priced at{' '}
           {formatGBP(monthlyPrice[3])} (our midpoint). Answers are saved in this browser only, with no sign-in.
         </p>
+      </Section>
+
+      <Section title="What I noticed">
+        <List>
+          <li>
+            The mistake is the main moment. The customer enters {initial} employees, then corrects it to {corrected}, so
+            the price changes after they already trusted it. I spent the most care on that moment, with both prices side
+            by side and a plain reason.
+          </li>
+          <li>
+            Failures matter as much as the happy path. Every wait and every failure keeps the customer's answers and
+            says what happens next.
+          </li>
+          <li>
+            The brief gives prices for {initial} and {corrected} employees only, so I assumed {formatGBP(monthlyPrice[3])}{' '}
+            for 3 and said so.
+          </li>
+        </List>
       </Section>
 
       <Section title="What I would improve next">
