@@ -16,12 +16,18 @@ export function nextUnfinishedStep(answers: Answers): StepId {
 }
 
 /**
- * Where a saved draft reopens: step 7 when it has a quote for these answers,
- * otherwise the next unfinished step (Check answers when all are complete).
- * A quote that was still being worked out was never saved, so it counts as
- * not made.
+ * Where a saved draft reopens, when all answers are complete:
+ * - a quote for these answers and one from before an edit: step 10, the updated quote;
+ * - a quote for these answers only: step 7, your quote;
+ * - no quote but one from before an edit: step 7 in its "price out of date"
+ *   form (P6). A request is never started on load;
+ * - neither: Check answers.
+ * Otherwise the next unfinished step. A request still running when the
+ * page closed was never saved, so it counts as not made.
  */
-export function resumeStep(answers: Answers, quote: Quote | null): StepId {
+export function resumeStep(answers: Answers, quote: Quote | null, previousQuote: Quote | null = null): StepId {
   const step = nextUnfinishedStep(answers);
-  return step === 'check' && quote && quote.key === quoteKey(answers) ? 'quote' : step;
+  if (step !== 'check') return step;
+  if (quote && quote.key === quoteKey(answers)) return previousQuote ? 'updated' : 'quote';
+  return previousQuote ? 'quote' : 'check';
 }

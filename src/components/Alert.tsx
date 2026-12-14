@@ -6,6 +6,11 @@ type AlertProps = {
   title: string;
   children?: ReactNode;
   className?: string;
+  /**
+   * Make the title the first thing read when the step appears (P6): it can
+   * take focus, and the step engine moves focus to it instead of the h1.
+   */
+  focusTitle?: boolean;
 };
 
 const styles = {
@@ -19,7 +24,7 @@ const styles = {
  * A boxed message with an icon and a title. The icon and title take the
  * variant's colour (as in P8); the kind is also given in words for screen readers.
  */
-export function Alert({ variant = 'info', title, children, className = '' }: AlertProps) {
+export function Alert({ variant = 'info', title, children, className = '', focusTitle = false }: AlertProps) {
   const { box, tone, Icon, label } = styles[variant];
   return (
     <div className={`flex gap-md rounded-lg border p-lg ${box} ${className}`}>
@@ -27,7 +32,11 @@ export function Alert({ variant = 'info', title, children, className = '' }: Ale
         <Icon />
       </span>
       <div>
-        <p className={`text-body-strong ${tone}`}>
+        <p
+          className={`text-body-strong ${tone}`}
+          tabIndex={focusTitle ? -1 : undefined}
+          data-step-focus={focusTitle || undefined}
+        >
           <span className="sr-only">{label}: </span>
           {title}
         </p>

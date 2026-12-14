@@ -1,5 +1,5 @@
 import { useId, useState, useSyncExternalStore } from 'react';
-import { demoFailure } from '../services/pricing.ts';
+import { demoFailure, demoUpdateFailure, type DemoSwitch } from '../services/pricing.ts';
 
 type DemoControlsProps = {
   /** Clears the saved draft and the quote and goes to step 1. */
@@ -12,11 +12,8 @@ type DemoControlsProps = {
  */
 export function DemoControls({ onReset }: DemoControlsProps) {
   const [open, setOpen] = useState(false);
-  const failNext = useSyncExternalStore(demoFailure.subscribe, demoFailure.get, demoFailure.get);
   const panelId = useId();
   const titleId = useId();
-  const switchLabelId = useId();
-  const switchHintId = useId();
 
   return (
     <footer className="border-t border-subtle px-lg py-lg md:px-2xl">
@@ -39,40 +36,16 @@ export function DemoControls({ onReset }: DemoControlsProps) {
             <h2 id={titleId} className="text-small-strong text-primary">
               Demo controls
             </h2>
-            <div className="flex items-start justify-between gap-lg">
-              <div className="min-w-0">
-                <p id={switchLabelId} className="text-small-strong text-primary">
-                  Fail the next quote
-                </p>
-                <p id={switchHintId} className="mt-xs text-small text-muted">
-                  Fails the next quote once, then switches itself off.
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-sm">
-                {/* Seen state. Screen readers get it from aria-checked, so it is hidden from them. */}
-                <span aria-hidden="true" className="text-small-strong text-primary">
-                  {failNext ? 'On' : 'Off'}
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={failNext}
-                  aria-labelledby={switchLabelId}
-                  aria-describedby={switchHintId}
-                  onClick={() => demoFailure.set(!failNext)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 transition-colors ${
-                    failNext ? 'border-inverse bg-inverse' : 'border-input bg-page'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`inline-block size-4 rounded-full transition-transform motion-reduce:transition-none ${
-                      failNext ? 'translate-x-6 bg-page' : 'translate-x-0.5 bg-inverse'
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
+            <DemoSwitchRow
+              label="Fail the next quote"
+              hint="Fails the next quote once, then switches itself off."
+              control={demoFailure}
+            />
+            <DemoSwitchRow
+              label="Fail the next price update"
+              hint="Fails the next price update after an edit once, then switches itself off."
+              control={demoUpdateFailure}
+            />
             <div>
               <button
                 type="button"
@@ -81,11 +54,62 @@ export function DemoControls({ onReset }: DemoControlsProps) {
               >
                 Reset demo
               </button>
-              <p className="mt-xs text-small text-muted">Clears saved answers and the quote, and starts again at step 1.</p>
+              <p className="mt-xs text-small text-muted">
+                Clears saved answers and quotes, turns both switches off, and starts again at step 1.
+              </p>
             </div>
           </section>
         )}
       </div>
     </footer>
+  );
+}
+
+type DemoSwitchRowProps = {
+  label: string;
+  hint: string;
+  control: DemoSwitch;
+};
+
+/** One labelled switch with its hint and a seen On/Off state. */
+function DemoSwitchRow({ label, hint, control }: DemoSwitchRowProps) {
+  const on = useSyncExternalStore(control.subscribe, control.get, control.get);
+  const labelId = useId();
+  const hintId = useId();
+  return (
+    <div className="flex items-start justify-between gap-lg">
+      <div className="min-w-0">
+        <p id={labelId} className="text-small-strong text-primary">
+          {label}
+        </p>
+        <p id={hintId} className="mt-xs text-small text-muted">
+          {hint}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-sm">
+        {/* Seen state. Screen readers get it from aria-checked, so it is hidden from them. */}
+        <span aria-hidden="true" className="text-small-strong text-primary">
+          {on ? 'On' : 'Off'}
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby={labelId}
+          aria-describedby={hintId}
+          onClick={() => control.set(!on)}
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 transition-colors ${
+            on ? 'border-inverse bg-inverse' : 'border-input bg-page'
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`inline-block size-4 rounded-full transition-transform motion-reduce:transition-none ${
+              on ? 'translate-x-6 bg-page' : 'translate-x-0.5 bg-inverse'
+            }`}
+          />
+        </button>
+      </div>
+    </div>
   );
 }

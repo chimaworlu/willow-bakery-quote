@@ -23,12 +23,18 @@ type StepAsideProps = {
 
 /** The side panel for each step. */
 export function StepAside({ step, onEditAnswers }: StepAsideProps) {
-  const { answers } = useAnswers();
+  const { answers, quote, previousQuote } = useAnswers();
 
-  if (step === 'quote') {
+  if (step === 'quote' || step === 'updated') {
+    // P6: the new count is saved but not yet priced.
+    const unpriced =
+      !quote && previousQuote !== null && answers.employees !== null && answers.employees !== previousQuote.employees;
     const rows = [
       { label: 'Business', value: answers.businessName.trim() },
-      { label: 'Employees', value: answers.employees === null ? '' : String(answers.employees) },
+      {
+        label: 'Employees',
+        value: answers.employees === null ? '' : `${answers.employees}${unpriced ? ' (saved)' : ''}`,
+      },
       { label: 'Turnover', value: answers.annualTurnover === null ? '' : formatGBP(answers.annualTurnover) },
       { label: 'Previous claims', value: answers.previousClaims ? CLAIMS_SHORT[answers.previousClaims] : '' },
       { label: 'Cover starts', value: answers.coverStart ? formatDateLong(answers.coverStart) : '' },

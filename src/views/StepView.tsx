@@ -7,6 +7,8 @@ import { CoverScreen } from './CoverScreen.tsx';
 import { DetailsScreen } from './DetailsScreen.tsx';
 import { GeneratingScreen } from './GeneratingScreen.tsx';
 import { QuoteScreen } from './QuoteScreen.tsx';
+import { UpdatedScreen } from './UpdatedScreen.tsx';
+import { UpdatingScreen } from './UpdatingScreen.tsx';
 import { QuestionnaireScreen } from './QuestionnaireScreen.tsx';
 import { StepPlaceholder } from './StepPlaceholder.tsx';
 
@@ -22,6 +24,10 @@ type StepViewProps = {
   onCheckAnswers: () => void;
   announce: (message: string) => void;
   onReviewAndBuy: () => void;
+  onTryAgain: () => void;
+  onEditAnswers: () => void;
+  onUpdated: (quote: Quote) => void;
+  onUpdateFailed: () => void;
 };
 
 /**
@@ -40,6 +46,10 @@ export function StepView({
   onCheckAnswers,
   announce,
   onReviewAndBuy,
+  onTryAgain,
+  onEditAnswers,
+  onUpdated,
+  onUpdateFailed,
 }: StepViewProps) {
   const props = { step: getStep(step), onBack, onNext, banner };
   const screen = { onBack, onNext: onNext ?? (() => {}), banner, onStartAgain };
@@ -67,11 +77,27 @@ export function StepView({
       );
     // Act 2: Fix the mistake
     case 'quote':
-      return <QuoteScreen onReviewAndBuy={onReviewAndBuy} onCheckAnswers={onCheckAnswers} banner={banner} />;
+      return (
+        <QuoteScreen
+          onReviewAndBuy={onReviewAndBuy}
+          onCheckAnswers={onCheckAnswers}
+          onTryAgain={onTryAgain}
+          banner={banner}
+        />
+      );
     case 'updating':
-      return <StepPlaceholder {...props} />;
+      return (
+        <UpdatingScreen onUpdated={onUpdated} onUpdateFailed={onUpdateFailed} announce={announce} banner={banner} />
+      );
     case 'updated':
-      return <StepPlaceholder {...props} />;
+      return (
+        <UpdatedScreen
+          onReviewAndAccept={onReviewAndBuy}
+          onEditAnswers={onEditAnswers}
+          onCheckAnswers={onCheckAnswers}
+          banner={banner}
+        />
+      );
     // Act 3: Pay
     case 'review':
       return <StepPlaceholder {...props} />;

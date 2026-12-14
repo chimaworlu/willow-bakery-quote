@@ -85,6 +85,8 @@ const PROGRESS_NAME_BY_STEP: Partial<Record<StepId, string>> = { generating: 'Wo
  */
 const ACT_2_PROGRESS: Partial<Record<StepId, { current: number; name: string }>> = {
   quote: { current: 1, name: 'Your quote' },
+  updating: { current: 1, name: 'Updating your price' },
+  updated: { current: 1, name: 'Your updated quote' },
 };
 const ACT_2_PARTS = 4;
 
@@ -123,7 +125,13 @@ export function continueFrom(step: StepId, editing: EditSection | null): StepId 
   return nextStep(step);
 }
 
-/** False for steps shown in one centred column with no side panel (design 6). */
+/** False for steps shown in one centred column with no side panel (designs 6 and 9). */
 export function hasAside(step: StepId): boolean {
-  return step !== 'generating';
+  return step !== 'generating' && step !== 'updating';
 }
+
+/**
+ * Loading steps (screens 6 and 9): a moment, not a place to go back to.
+ * They are never put back in history when it is rebuilt after a reload.
+ */
+export const TRANSIENT_STEPS: ReadonlySet<StepId> = new Set<StepId>(['generating', 'updating']);

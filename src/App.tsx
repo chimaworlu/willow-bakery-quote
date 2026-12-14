@@ -14,7 +14,7 @@ import {
   type StepId,
 } from './data/steps.ts';
 import { useStepEngine } from './hooks/useStepEngine.ts';
-import { demoFailure, forgetQuotes, rememberQuote, type Quote } from './services/pricing.ts';
+import { demoFailure, demoUpdateFailure, forgetQuotes, rememberQuote, type Quote } from './services/pricing.ts';
 import { AnswersProvider } from './state/AnswersProvider.tsx';
 import { hasAnyAnswers, useAnswers } from './state/answers.ts';
 import { resumeStep } from './state/resume.ts';
@@ -28,9 +28,11 @@ const MAIN_ID = 'main-content';
 /** A notice belongs to the step it was shown on, so it goes away when the step changes. */
 type Notice = { kind: 'welcome' | 'saved' | 'save-failed'; step: StepId } | null;
 
-/** Step number (1 to 5) that a draft with these answers would reopen at. */
-function resumeNumber(step: StepId): number {
-  return progressFor(step)?.current ?? 5;
+/** Where a draft reopens, in words: "step 3", "your quote", "your updated quote". */
+function resumeWhere(step: StepId): string {
+  if (step === 'quote') return 'your quote';
+  if (step === 'updated') return 'your updated quote';
+  return `step ${progressFor(step)?.current ?? 5}`;
 }
 
 export default function App() {
@@ -51,9 +53,9 @@ export default function App() {
 }
 
 function Journey({ resumed }: { resumed: boolean }) {
-  const { answers, replace, quote, setQuote, previousQuote } = useAnswers();
+  const { answers, replace, quote, setQuote, previousQuote, quoteFailed } = useAnswers();
   const mainRef = useRef<HTMLElement>(null);
-  const [initialStep] = useState<StepId>(() => (resumed ? resumeStep(answers, quote) : FIRST_STEP));
+  const [initialStep] = useState<StepId>(() => (resumed ? resumeStep(answers, quote, previousQuote) : FIRST_STEP));
   const { step, goTo, goBack } = useStepEngine(mainRef, initialStep);
 
   // The edit panel is not a step: it opens over the step it was opened on, and
@@ -90,6 +92,7 @@ function Journey({ resumed }: { resumed: boolean }) {
 
   const onResetDemo = useCallback(() => {
     demoFailure.set(false);
+    demoUpdateFailure.set(false);
     startOver();
   }, [startOver]);
 
@@ -100,6 +103,21 @@ function Journey({ resumed }: { resumed: boolean }) {
     },
     [goTo],
   );
+
+  const onUpdated = useCallback(
+    (ready: Quote) => {
+      setQuote(ready);
+      // Replace "Updating your price" in history, as with screen 6.
+      goTo('updated', { replace: true });
+    },
+    [setQuote, goTo],
+  );
+
+  const onUpdateFailed = useCallback(() => {
+    // Keep the corrected answers and the previous quote; no current quote.
+    quoteFailed();
+    goTo('quote', { replace: true });
+  }, [quoteFailed, goTo]);
 
   const onQuoteReady = useCallback(
     (ready: Quote) => {
@@ -123,13 +141,12 @@ function Journey({ resumed }: { resumed: boolean }) {
   const banner =
     shown === 'welcome' ? (
       <Alert title="Welcome back">
-        We saved your answers. You can carry on from step {resumeNumber(step)}.
+        We saved your answers. You can carry on from {resumeWhere(step)}.
       </Alert>
     ) : shown === 'saved' ? (
       <Alert variant="success" title="Your answers are saved">
         You can close this page any time. We will bring you back to{' '}
-        {resumeStep(answers, quote) === 'quote' ? 'your quote' : `step ${resumeNumber(resumeStep(answers, quote))}`} in this
-        browser.
+        {resumeWhere(resumeStep(answers, quote, previousQuote))} in this browser.
       </Alert>
     ) : shown === 'save-failed' ? (
       <Alert variant="warning" title="We could not save your answers">
@@ -158,6 +175,10 @@ function Journey({ resumed }: { resumed: boolean }) {
             onCheckAnswers={() => goTo('check')}
             announce={setAnnouncement}
             onReviewAndBuy={() => goTo('review')}
+            onTryAgain={() => goTo('updating')}
+            onEditAnswers={() => setEditOpenOn(step)}
+            onUpdated={onUpdated}
+            onUpdateFailed={onUpdateFailed}
           />
         </div>
       </PageLayout>

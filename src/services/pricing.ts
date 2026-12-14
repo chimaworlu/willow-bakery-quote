@@ -62,22 +62,39 @@ export function monthlyPriceFor(employees: number | null): number | null {
     : null;
 }
 
-// --- Demo switch: fail the next quote (once) ---------------------------------
+// --- Demo switches: fail the next request of one kind (once) -----------------
 
-let failNext = false;
-const listeners = new Set<() => void>();
-
-export const demoFailure = {
-  get: () => failNext,
-  set(value: boolean) {
-    failNext = value;
-    listeners.forEach((listener) => listener());
-  },
-  subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+export type DemoSwitch = {
+  get: () => boolean;
+  set: (value: boolean) => void;
+  subscribe: (listener: () => void) => () => void;
 };
+
+function createSwitch(): DemoSwitch {
+  let on = false;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => on,
+    set(value) {
+      on = value;
+      listeners.forEach((listener) => listener());
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+  };
+}
+
+/** "Fail the next quote": the first quote (screen 6) only. */
+export const demoFailure = createSwitch();
+/** "Fail the next price update": price updates after an edit (screen 9) only. */
+export const demoUpdateFailure = createSwitch();
+
+/** Why a quote is asked for: the first one (screen 6) or an update after an edit (screen 9). */
+export type QuotePurpose = 'quote' | 'update';
+
+const SWITCHES: Record<QuotePurpose, DemoSwitch> = { quote: demoFailure, update: demoUpdateFailure };
 
 // --- Requests ----------------------------------------------------------------
 
@@ -114,15 +131,21 @@ function newId(): string {
  * same promise; after success they get the stored quote at once. A failure
  * is not stored, so trying again makes one new request.
  *
- * The demo failure switch is checked before the stored quote, so it fails
- * even for answers that already have a quote.
+ * The demo failure switch for this purpose is checked before the stored
+ * quote, so it fails even for answers that already have a quote. The other
+ * purpose's switch is left alone.
  */
-export function requestQuote(answers: Answers, delayMs = QUOTE_DELAY_MS): Promise<Quote> {
+export function requestQuote(
+  answers: Answers,
+  purpose: QuotePurpose = 'quote',
+  delayMs = QUOTE_DELAY_MS,
+): Promise<Quote> {
   const key = quoteKey(answers);
   // Repeated clicks share the request already running, failing or not.
   const pending = inFlight.get(key);
   if (pending) return pending;
-  if (failNext) return track(key, failOnce(key, delayMs));
+  const failSwitch = SWITCHES[purpose];
+  if (failSwitch.get()) return track(key, failOnce(key, delayMs, failSwitch));
   const done = ready.get(key);
   if (done) return Promise.resolve(done);
   return track(key, makeQuote(answers, key, delayMs));
@@ -143,10 +166,10 @@ function track(key: string, request: Promise<Quote>): Promise<Quote> {
  * these answers is dropped, so Try again makes one new quote, and the switch
  * turns itself off, so it fails only once.
  */
-async function failOnce(key: string, delayMs: number): Promise<Quote> {
+async function failOnce(key: string, delayMs: number, failSwitch: DemoSwitch): Promise<Quote> {
   await wait(delayMs);
   ready.delete(key);
-  demoFailure.set(false);
+  failSwitch.set(false);
   throw new QuoteError('The rating service did not answer.');
 }
 
