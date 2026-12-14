@@ -4,11 +4,12 @@ import { FormActions } from '../components/FormActions.tsx';
 import { Progress } from '../components/Progress.tsx';
 import { TextField } from '../components/TextField.tsx';
 import { progressFor } from '../data/steps.ts';
-import { validateDetails } from '../data/validation.ts';
+import { digitsOnly, validateDetails } from '../data/validation.ts';
 import { useAnswers } from '../state/answers.ts';
 import type { ScreenProps } from './screen.ts';
 
-const FIELD_IDS = { businessName: 'business-name', contactEmail: 'contact-email' } as const;
+/** Fields that can have errors, in page order (the first invalid one gets focus). */
+const FIELD_IDS = { businessName: 'business-name', contactEmail: 'contact-email', tradingSince: 'trading-since' } as const;
 
 /** Screen 2 (designs 2 and P2). Activity was answered on screen 1 and is not asked again. */
 export function DetailsScreen({ onBack, onNext }: ScreenProps) {
@@ -42,6 +43,7 @@ export function DetailsScreen({ onBack, onNext }: ScreenProps) {
           id={FIELD_IDS.businessName}
           label="Business name"
           autoComplete="organization"
+          placeholder="e.g. Rose Lane Florist"
           value={answers.businessName}
           onChange={(event) => update({ businessName: event.target.value })}
           error={errors.businessName}
@@ -50,6 +52,7 @@ export function DetailsScreen({ onBack, onNext }: ScreenProps) {
           id="business-address"
           label="Business address"
           autoComplete="street-address"
+          placeholder="e.g. 12 High Street, Bristol, BS1 1AA"
           value={answers.businessAddress}
           onChange={(event) => update({ businessAddress: event.target.value })}
         />
@@ -66,6 +69,7 @@ export function DetailsScreen({ onBack, onNext }: ScreenProps) {
             label="Contact email"
             type="email"
             autoComplete="email"
+            placeholder="e.g. name@example.com"
             spellCheck={false}
             value={answers.contactEmail}
             onChange={(event) => update({ contactEmail: event.target.value })}
@@ -73,15 +77,18 @@ export function DetailsScreen({ onBack, onNext }: ScreenProps) {
           />
         </div>
         <TextField
-          id="trading-since"
+          id={FIELD_IDS.tradingSince}
           label="Trading since"
           hint="The year you started trading."
           inputMode="numeric"
+          pattern="[0-9]*"
           maxLength={4}
+          placeholder="e.g. 2020"
           autoComplete="off"
           className="sm:max-w-60"
           value={answers.tradingSince}
-          onChange={(event) => update({ tradingSince: event.target.value })}
+          onChange={(event) => update({ tradingSince: digitsOnly(event.target.value) })}
+          error={errors.tradingSince}
         />
       </div>
 

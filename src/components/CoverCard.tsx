@@ -9,14 +9,14 @@ type CoverCardProps = {
   onChange: ChangeEventHandler<HTMLInputElement>;
   title: string;
   description: string;
-  /** Three label and value rows, e.g. Limit: Up to £1,000,000. */
+  /** Label and value rows, e.g. Limit: Up to £1,000,000. */
   facts: readonly { label: string; value: string }[];
   describedBy?: string;
   invalid?: boolean;
   ref?: Ref<HTMLInputElement>;
 };
 
-/** A selectable cover: checkbox, title, plain-language description and three fact rows. */
+/** A selectable cover: checkbox, title, plain-language description and its fact rows. */
 export function CoverCard({ title, facts, ...props }: CoverCardProps) {
   return (
     <ChoiceCard type="checkbox" size="large" label={title} {...props}>

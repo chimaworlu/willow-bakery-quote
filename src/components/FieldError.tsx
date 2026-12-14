@@ -1,5 +1,4 @@
 import type { Ref } from 'react';
-import { ErrorIcon } from './icons.tsx';
 
 type FieldErrorProps = {
   id: string;
@@ -9,17 +8,16 @@ type FieldErrorProps = {
   focusable?: boolean;
 };
 
-/** Inline error: an icon plus words, never colour alone. Link it with aria-describedby. */
+/**
+ * Inline field error: red text under the field (the field keeps its red
+ * border). "Error: " is read by screen readers but not shown, so the error
+ * is never colour alone. Link it to the field with aria-describedby.
+ */
 export function FieldError({ id, message, ref, focusable = false }: FieldErrorProps) {
   return (
-    <p
-      id={id}
-      ref={ref}
-      tabIndex={focusable ? -1 : undefined}
-      className="flex items-start gap-xs text-small-strong text-error"
-    >
-      <ErrorIcon className="mt-0.5 size-4 shrink-0" />
-      <span>{message}</span>
+    <p id={id} ref={ref} tabIndex={focusable ? -1 : undefined} className="text-small-strong text-error">
+      <span className="sr-only">Error: </span>
+      {message}
     </p>
   );
 }

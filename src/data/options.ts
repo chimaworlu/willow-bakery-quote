@@ -15,7 +15,7 @@ export function activityLabel(id: ActivityId): string {
   return ACTIVITY_OPTIONS.find((option) => option.id === id)?.label ?? '';
 }
 
-const { publicLiabilityLimit, publicLiabilityExcess, equipmentCover, equipmentExcess, exclusions } = facts.cover;
+const { publicLiabilityLimit, equipmentCover, equipmentExcess, exclusions } = facts.cover;
 
 /** The two covers on "What do you want to cover?". Numbers come from facts.ts. */
 export const COVER_OPTIONS = [
@@ -26,7 +26,6 @@ export const COVER_OPTIONS = [
     facts: [
       { label: 'Limit', value: `Up to ${formatGBP(publicLiabilityLimit)}` },
       { label: 'Pays for', value: 'Injury and damage claims' },
-      { label: 'Excess', value: publicLiabilityExcess === 0 ? 'None' : formatGBP(publicLiabilityExcess) },
     ],
   },
   {
