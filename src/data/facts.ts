@@ -6,7 +6,8 @@
 
 export type IsoDate = `${number}-${number}-${number}`;
 
-export type EmployeeCount = 2 | 4;
+/** Employee numbers we can price. */
+export type EmployeeCount = 2 | 3 | 4;
 
 export type Facts = {
   today: IsoDate;
@@ -33,6 +34,8 @@ export type Facts = {
   /** Monthly price by number of employees. */
   monthlyPrice: Record<EmployeeCount, number>;
   policyRef: string;
+  /** The demo receipt number, kept with the purchase. */
+  receiptNumber: string;
   payment: {
     instalments: number;
     monthly: number;
@@ -48,7 +51,11 @@ export type Facts = {
   };
 };
 
-const monthlyPrice: Facts['monthlyPrice'] = { 2: 65, 4: 82 };
+/**
+ * Monthly price by number of employees. Only 2 (£65) and 4 (£82) come from
+ * the brief. £73.50 for 3 is our own assumption: the midpoint of the two.
+ */
+const monthlyPrice: Facts['monthlyPrice'] = { 2: 65, 3: 73.5, 4: 82 };
 const correctedEmployees: EmployeeCount = 4;
 const instalments = 12;
 const monthly = monthlyPrice[correctedEmployees];
@@ -77,6 +84,7 @@ export const facts: Facts = {
   },
   monthlyPrice,
   policyRef: 'DEMO-WB-001',
+  receiptNumber: 'DEMO-RCPT-001',
   payment: {
     instalments,
     monthly,

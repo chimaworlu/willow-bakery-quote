@@ -19,6 +19,8 @@
   --background-color-brand-hover: #e65200;
   --background-color-brand-subtle: #fff3eb;
   --background-color-inverse: #14181b;
+  /* Behind dialogs: the inverse colour at 50%. */
+  --background-color-scrim: color-mix(in srgb, var(--background-color-inverse) 50%, transparent);
   --background-color-disabled: #f1f3f4;
   --background-color-success-subtle: #e8f6ee;
   --background-color-error-subtle: #fdecea;
@@ -55,6 +57,12 @@
   --spacing-2xl: 2rem; /* 32 */
   --spacing-3xl: 3rem; /* 48 */
   --spacing-4xl: 4rem; /* 64 */
+
+  /* Layout widths: max-w-form, w-aside, max-w-page */
+  --container-form: 40rem; /* 640 */
+  --container-aside: 26rem; /* 416 */
+  --container-page: 70rem; /* form + 4xl gap + aside */
+  --container-drawer: 30rem; /* 480, the edit panel on wide screens */
 
   /* Radius: rounded-* */
   --radius-sm: 0.375rem; /* 6 */
@@ -136,6 +144,8 @@
 
   body {
     @apply bg-page font-sans text-body text-primary antialiased;
+    /* A word too long for its box (large text on a narrow screen) wraps instead of pushing the page sideways. */
+    overflow-wrap: break-word;
   }
 
   /*
@@ -150,5 +160,16 @@
   /* Targets of skip links get focus programmatically; no ring needed there. */
   [tabindex='-1']:focus {
     outline: none;
+  }
+}
+
+/*
+  Whole-card radios and checkboxes (ChoiceCard, CoverCard): the real input is
+  visually hidden, so the card carries the focus ring instead.
+*/
+@layer components {
+  .choice-card:has(input:focus-visible) {
+    outline: 0.125rem solid var(--border-color-focus);
+    outline-offset: 0.125rem;
   }
 }
