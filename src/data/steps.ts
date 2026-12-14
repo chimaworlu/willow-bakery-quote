@@ -15,7 +15,7 @@ export const STEPS = [
   // Act 1: Get a price
   { id: 'activity', act: 1, title: 'What does your business do?' },
   { id: 'details', act: 1, title: 'Tell us about your business' },
-  { id: 'cover', act: 1, title: 'Choose your cover' },
+  { id: 'cover', act: 1, title: 'What do you want to cover?' },
   { id: 'questionnaire', act: 1, title: 'A few questions' },
   { id: 'check', act: 1, title: 'Check your answers' },
   { id: 'generating', act: 1, title: 'Getting your price' },
@@ -56,4 +56,29 @@ export function nextStep(id: StepId): StepId | null {
 export function previousStep(id: StepId): StepId | null {
   const index = stepIndex(id);
   return index > 0 ? STEPS[index - 1].id : null;
+}
+
+/** The five parts of "Get a price", as the progress bar names them. */
+export const PROGRESS_PARTS = [
+  'About your business',
+  'Business details',
+  'Your cover',
+  'A few questions',
+  'Check your answers',
+] as const;
+
+const PROGRESS_BY_STEP: Partial<Record<StepId, number>> = {
+  activity: 1,
+  details: 2,
+  cover: 3,
+  questionnaire: 4,
+  check: 5,
+  generating: 5,
+};
+
+/** Progress bar position (1 to 5) for a step, or null when the bar is not shown. */
+export function progressFor(id: StepId): { current: number; total: number; name: string } | null {
+  const current = PROGRESS_BY_STEP[id];
+  if (!current) return null;
+  return { current, total: PROGRESS_PARTS.length, name: PROGRESS_PARTS[current - 1] };
 }

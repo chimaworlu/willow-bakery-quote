@@ -1,4 +1,7 @@
 import { getStep, type StepId } from '../data/steps.ts';
+import { ActivityScreen } from './ActivityScreen.tsx';
+import { CoverScreen } from './CoverScreen.tsx';
+import { DetailsScreen } from './DetailsScreen.tsx';
 import { StepPlaceholder } from './StepPlaceholder.tsx';
 
 type StepViewProps = {
@@ -14,15 +17,16 @@ type StepViewProps = {
  */
 export function StepView({ step, onBack, onNext }: StepViewProps) {
   const props = { step: getStep(step), onBack, onNext };
+  const screen = { onBack, onNext: onNext ?? (() => {}) };
 
   switch (step) {
     // Act 1: Get a price
     case 'activity':
-      return <StepPlaceholder {...props} />;
+      return <ActivityScreen {...screen} />;
     case 'details':
-      return <StepPlaceholder {...props} />;
+      return <DetailsScreen {...screen} />;
     case 'cover':
-      return <StepPlaceholder {...props} />;
+      return <CoverScreen {...screen} />;
     case 'questionnaire':
       return <StepPlaceholder {...props} />;
     case 'check':

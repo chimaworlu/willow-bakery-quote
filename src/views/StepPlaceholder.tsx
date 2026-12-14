@@ -17,7 +17,7 @@ export function StepPlaceholder({ step, onBack, onNext }: StepPlaceholderProps) 
       <p className="mt-md text-body-lg text-secondary">
         Act {step.act}: {ACTS[step.act]}. Step {stepIndex(step.id) + 1} of {STEPS.length}.
       </p>
-      <div className="mt-2xl flex flex-col-reverse gap-md sm:flex-row">
+      <div className="mt-xl flex flex-col gap-md sm:flex-row">
         {onBack && (
           <Button variant="secondary" onClick={onBack}>
             Back

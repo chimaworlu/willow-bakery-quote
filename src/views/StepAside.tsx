@@ -1,0 +1,54 @@
+import { Alert } from '../components/Alert.tsx';
+import { SummaryCard } from '../components/SummaryCard.tsx';
+import { activityLabel, coverSummary } from '../data/options.ts';
+import { stepIndex, type StepId } from '../data/steps.ts';
+import { useAnswers } from '../state/answers.ts';
+
+const WHAT_TO_EXPECT = [
+  'About your business',
+  'Business details',
+  'Choose your cover',
+  'A few questions',
+  'Check and get your price',
+];
+
+/** The side panel for each step. */
+export function StepAside({ step }: { step: StepId }) {
+  const { answers } = useAnswers();
+
+  if (step === 'activity') {
+    return (
+      <SummaryCard title="What to expect">
+        <ol className="mt-lg flex flex-col gap-sm text-body-lg text-secondary">
+          {WHAT_TO_EXPECT.map((item, index) => (
+            <li key={item} className="flex gap-sm">
+              <span>{index + 1}.</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ol>
+        <Alert title="No account needed" className="mt-lg">
+          We save your answers in this browser, so you can leave and come back later.
+        </Alert>
+      </SummaryCard>
+    );
+  }
+
+  if (stepIndex(step) <= stepIndex('generating')) {
+    // A row appears once its screen is done; cover shows live while choosing.
+    const at = stepIndex(step);
+    const rows = [
+      at > stepIndex('details') && answers.businessName.trim() && { label: 'Business', value: answers.businessName.trim() },
+      at > stepIndex('activity') && answers.activity && { label: 'Activity', value: activityLabel(answers.activity) },
+      at >= stepIndex('cover') && answers.covers.length > 0 && { label: 'Cover', value: coverSummary(answers.covers) },
+      { label: 'Price', value: 'Shown when you finish' },
+    ].filter((row): row is { label: string; value: string } => Boolean(row));
+    return <SummaryCard title="Your quote so far" rows={rows} />;
+  }
+
+  return (
+    <SummaryCard title="Your quote">
+      <p className="mt-md text-body text-secondary">Side panel content comes with each screen.</p>
+    </SummaryCard>
+  );
+}

@@ -157,3 +157,14 @@
     outline: none;
   }
 }
+
+/*
+  Whole-card radios and checkboxes (ChoiceCard, CoverCard): the real input is
+  visually hidden, so the card carries the focus ring instead.
+*/
+@layer components {
+  .choice-card:has(input:focus-visible) {
+    outline: 0.125rem solid var(--border-color-focus);
+    outline-offset: 0.125rem;
+  }
+}

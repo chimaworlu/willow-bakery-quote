@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
-import { AsidePlaceholder } from './components/AsidePlaceholder.tsx';
 import { Header } from './components/Header.tsx';
 import { PageLayout } from './components/PageLayout.tsx';
 import { nextStep, previousStep } from './data/steps.ts';
 import { useStepEngine } from './hooks/useStepEngine.ts';
+import { AnswersProvider } from './state/AnswersProvider.tsx';
+import { StepAside } from './views/StepAside.tsx';
 import { StepView } from './views/StepView.tsx';
 
 const MAIN_ID = 'main-content';
@@ -19,9 +20,9 @@ export default function App() {
   const hasPrevious = previousStep(step) !== null;
 
   return (
-    <>
+    <AnswersProvider>
       <Header mainId={MAIN_ID} />
-      <PageLayout mainId={MAIN_ID} mainRef={mainRef} aside={<AsidePlaceholder />}>
+      <PageLayout mainId={MAIN_ID} mainRef={mainRef} aside={<StepAside step={step} />}>
         <div data-edit-open={editOpen}>
           <StepView
             key={step}
@@ -31,6 +32,6 @@ export default function App() {
           />
         </div>
       </PageLayout>
-    </>
+    </AnswersProvider>
   );
 }

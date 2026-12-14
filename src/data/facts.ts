@@ -24,6 +24,7 @@ export type Facts = {
   cover: {
     types: readonly string[];
     publicLiabilityLimit: number;
+    publicLiabilityExcess: number;
     equipmentCover: number;
     equipmentExcess: number;
     exclusions: readonly string[];
@@ -69,6 +70,7 @@ export const facts: Facts = {
   cover: {
     types: ['Public liability', 'Business equipment'],
     publicLiabilityLimit: 1_000_000,
+    publicLiabilityExcess: 0,
     equipmentCover: 15_000,
     equipmentExcess: 250,
     exclusions: ['Stock spoilage'],
