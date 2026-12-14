@@ -2,7 +2,7 @@
 
 A prototype of a small business insurance journey for Willow Bakery, from the first question to a confirmed purchase. Rating and payment are simulated: no real money is taken and no real policy is issued.
 
-Live link: LIVE_URL_HERE
+Live link: [https://willow-bakery-quote.vercel.app](https://willow-bakery-quote.vercel.app)
 
 ## How to run
 
