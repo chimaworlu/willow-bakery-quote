@@ -24,7 +24,7 @@ export function FieldError({ id, message, ref, focusable = false }: FieldErrorPr
       className="flex items-start gap-xs text-small-strong text-error"
     >
       <ErrorIcon className="mt-0.5 size-4 shrink-0" />
-      <span>
+      <span className="min-w-0">
         <span className="sr-only">Error: </span>
         {message}
       </span>

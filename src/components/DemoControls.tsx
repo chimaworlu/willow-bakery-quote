@@ -5,13 +5,19 @@ import { demoFailure, demoUpdateFailure, type DemoSwitch } from '../services/pri
 type DemoControlsProps = {
   /** Clears the saved draft and the quote and goes to step 1. */
   onReset: () => void;
+  /** Opens the Review notes panel (the footer's second link). */
+  onOpenReviewNotes: () => void;
 };
 
+const FOOTER_LINK =
+  '-mx-sm rounded-sm px-sm py-xs text-small text-muted underline underline-offset-[0.25em] hover:text-primary';
+
 /**
- * Quiet footer controls for demos. Last in the page, so last in the Tab
- * order. Only switches for features that exist.
+ * The page footer: quiet controls for demos and the Review notes link. Last
+ * in the page, so last in the Tab order (Demo controls, then Review notes).
+ * Only switches for features that exist.
  */
-export function DemoControls({ onReset }: DemoControlsProps) {
+export function DemoControls({ onReset, onOpenReviewNotes }: DemoControlsProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const titleId = useId();
@@ -19,20 +25,25 @@ export function DemoControls({ onReset }: DemoControlsProps) {
   return (
     <footer className="border-t border-subtle px-lg py-lg md:px-2xl">
       <div className="mx-auto w-full max-w-page">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((value) => !value)}
-          className="-mx-sm rounded-sm px-sm py-xs text-small text-muted underline underline-offset-[0.25em] hover:text-primary"
-        >
-          Demo controls
-        </button>
+        <div className="flex flex-wrap gap-x-xl gap-y-sm">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((value) => !value)}
+            className={FOOTER_LINK}
+          >
+            Demo controls
+          </button>
+          <button type="button" aria-haspopup="dialog" onClick={onOpenReviewNotes} className={FOOTER_LINK}>
+            Review notes
+          </button>
+        </div>
         {open && (
           <section
             id={panelId}
             aria-labelledby={titleId}
-            className="mt-md flex max-w-form flex-col gap-lg rounded-lg border border-subtle bg-subtle p-lg"
+            className="@container mt-md flex max-w-form flex-col gap-lg rounded-lg border border-subtle bg-subtle p-lg"
           >
             <h2 id={titleId} className="text-small-strong text-primary">
               Demo controls
@@ -77,13 +88,17 @@ type DemoSwitchRowProps = {
   control: DemoSwitch;
 };
 
-/** One labelled switch with its hint and a seen On/Off state. */
+/**
+ * One labelled switch with its hint and a seen On/Off state. Side by side when
+ * the panel is at least 20rem wide; with large text on a narrow screen the
+ * switch moves under its label so neither is squeezed.
+ */
 function DemoSwitchRow({ label, hint, control }: DemoSwitchRowProps) {
   const on = useSyncExternalStore(control.subscribe, control.get, control.get);
   const labelId = useId();
   const hintId = useId();
   return (
-    <div className="flex items-start justify-between gap-lg">
+    <div className="flex flex-col items-start gap-sm @xs:flex-row @xs:justify-between @xs:gap-lg">
       <div className="min-w-0">
         <p id={labelId} className="text-small-strong text-primary">
           {label}

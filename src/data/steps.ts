@@ -11,23 +11,24 @@ export const ACTS: Record<ActId, string> = {
   3: 'Pay',
 };
 
+/** `title` is the step's short name, used in the browser tab (documentTitle). */
 export const STEPS = [
   // Act 1: Get a price
-  { id: 'activity', act: 1, title: 'What does your business do?' },
-  { id: 'details', act: 1, title: 'Tell us about your business' },
-  { id: 'cover', act: 1, title: 'What do you want to cover?' },
+  { id: 'activity', act: 1, title: 'Business activity' },
+  { id: 'details', act: 1, title: 'Business details' },
+  { id: 'cover', act: 1, title: 'Choose cover' },
   { id: 'questionnaire', act: 1, title: 'A few more questions' },
   { id: 'check', act: 1, title: 'Check your answers' },
-  { id: 'generating', act: 1, title: 'Getting your price' },
+  { id: 'generating', act: 1, title: 'Working out your quote' },
   // Act 2: Fix the mistake
   { id: 'quote', act: 2, title: 'Your quote' },
-  { id: 'updating', act: 2, title: 'Updating your quote' },
-  { id: 'updated', act: 2, title: 'Your updated quote' },
+  { id: 'updating', act: 2, title: 'Updating your price' },
+  { id: 'updated', act: 2, title: 'Your updated price' },
   // Act 3: Pay
-  { id: 'review', act: 3, title: 'Review your policy' },
+  { id: 'review', act: 3, title: 'Review and accept' },
   { id: 'checkout', act: 3, title: 'Pay for your cover' },
   { id: 'processing', act: 3, title: 'Processing your payment' },
-  { id: 'confirmation', act: 3, title: "You're covered" },
+  { id: 'confirmation', act: 3, title: 'You are covered' },
 ] as const satisfies readonly { id: string; act: ActId; title: string }[];
 
 export type Step = (typeof STEPS)[number];
@@ -46,6 +47,24 @@ export function stepIndex(id: StepId): number {
 export function getStep(id: StepId): Step {
   return STEPS[stepIndex(id)];
 }
+
+/** The site's name, as in index.html's <title>. */
+export const APP_NAME = 'Willow Bakery cover quote';
+
+/**
+ * The browser tab title for a step, e.g. "Choose cover | Willow Bakery cover
+ * quote". A problem state on the step (P5, P6, P7) names itself instead.
+ */
+export function documentTitle(id: StepId, problem?: string): string {
+  return `${problem ?? getStep(id).title} | ${APP_NAME}`;
+}
+
+/** Tab names for the problem states that keep their step. */
+export const PROBLEM_TITLES = {
+  quoteFailed: 'We could not work out your quote',
+  priceOutOfDate: 'Your price needs updating',
+  paymentFailed: 'Payment failed',
+} as const;
 
 /** The step after `id`, or null on the last step. */
 export function nextStep(id: StepId): StepId | null {

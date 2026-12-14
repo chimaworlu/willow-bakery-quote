@@ -31,7 +31,7 @@ export function Alert({ variant = 'info', title, children, className = '', focus
       <span className={`shrink-0 ${tone}`}>
         <Icon />
       </span>
-      <div>
+      <div className="min-w-0">
         <p
           className={`text-body-strong ${tone}`}
           tabIndex={focusTitle ? -1 : undefined}

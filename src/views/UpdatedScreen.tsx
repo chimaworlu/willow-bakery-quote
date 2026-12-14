@@ -68,16 +68,17 @@ export function UpdatedScreen({ onReviewAndAccept, onEditAnswers, onCheckAnswers
       </h1>
       <p className="mt-sm text-body-lg text-secondary">Here is your new price, next to the one you saw before.</p>
 
-      <section aria-label="New and previous price" className="mt-xl rounded-lg border border-brand bg-brand-subtle p-xl">
-        <dl className="grid grid-cols-2">
-          <div className="min-w-0 pr-lg">
+      <section aria-label="New and previous price" className="@container mt-xl rounded-lg border border-brand bg-brand-subtle p-xl">
+        {/* Side by side (designs 10, M10); stacked only when large text leaves too little room. */}
+        <dl className="grid @[14rem]:grid-cols-2">
+          <div className="min-w-0 pb-lg @[14rem]:pr-lg @[14rem]:pb-0">
             <dt className="text-caption text-secondary uppercase">New price</dt>
             <dd className="mt-xs flex flex-wrap items-baseline gap-x-sm">
               <span className="text-price text-primary">{formatGBP(quote.monthlyPrice)}</span>
               <span className="text-body-lg text-secondary">a month</span>
             </dd>
           </div>
-          <div className="min-w-0 border-l border-default pl-lg">
+          <div className="min-w-0 border-t border-default pt-lg @[14rem]:border-t-0 @[14rem]:border-l @[14rem]:pt-0 @[14rem]:pl-lg">
             <dt className="text-caption text-secondary uppercase">Previous price</dt>
             <dd className="mt-xs flex flex-wrap items-baseline gap-x-sm">
               <span className="text-price text-muted">{formatGBP(previousQuote.monthlyPrice)}</span>

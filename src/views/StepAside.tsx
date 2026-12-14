@@ -103,8 +103,8 @@ export function StepAside({ step, onEditAnswers }: StepAsideProps) {
         <ol className="mt-lg flex flex-col gap-sm text-body-lg text-secondary">
           {WHAT_TO_EXPECT.map((item, index) => (
             <li key={item} className="flex gap-sm">
-              <span>{index + 1}.</span>
-              <span>{item}</span>
+              <span className="shrink-0">{index + 1}.</span>
+              <span className="min-w-0">{item}</span>
             </li>
           ))}
         </ol>

@@ -7,7 +7,9 @@ import {
   EDIT_SECTIONS,
   FIRST_STEP,
   continueFrom,
+  documentTitle,
   guardStep,
+  PROBLEM_TITLES,
   hasAside,
   previousStep,
   progressFor,
@@ -23,6 +25,7 @@ import { hasAnyAnswers, useAnswers } from './state/answers.ts';
 import { resumeStep } from './state/resume.ts';
 import { loadDraft, resetDraft, saveDraft, type Draft } from './state/storage.ts';
 import { EditAnswersPanel } from './views/EditAnswersPanel.tsx';
+import { ReviewNotesPanel } from './views/ReviewNotesPanel.tsx';
 import { StepAside } from './views/StepAside.tsx';
 import { StepView } from './views/StepView.tsx';
 
@@ -91,6 +94,19 @@ function Journey({ resumed, savedStep }: { resumed: boolean; savedStep: StepId |
   // Back, never a reload, and are never saved.
   const [cardDetails, setCardDetails] = useState<CardDetails>(testCardDetails);
   const [paymentFailed, setPaymentFailed] = useState(false);
+  const [reviewNotesOpen, setReviewNotesOpen] = useState(false);
+
+  // The tab title names the step, so screen readers announce where you are.
+  // P6 and P7 keep their step, so they name themselves; P5 does the same in GeneratingScreen.
+  const problem =
+    view === 'quote' && !quote && previousQuote
+      ? PROBLEM_TITLES.priceOutOfDate
+      : view === 'checkout' && paymentFailed
+        ? PROBLEM_TITLES.paymentFailed
+        : undefined;
+  useEffect(() => {
+    document.title = documentTitle(view, problem);
+  }, [view, problem]);
 
   // Save after every change (nothing to save until something is answered). No card details.
   useEffect(() => {
@@ -246,7 +262,8 @@ function Journey({ resumed, savedStep }: { resumed: boolean; savedStep: StepId |
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <DemoControls onReset={onResetDemo} />
+      <DemoControls onReset={onResetDemo} onOpenReviewNotes={() => setReviewNotesOpen(true)} />
+      {reviewNotesOpen && <ReviewNotesPanel onClose={() => setReviewNotesOpen(false)} />}
       {editOpen && (
         <EditAnswersPanel
           onClose={() => setEditOpenOn(null)}

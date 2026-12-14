@@ -131,7 +131,7 @@ export function CheckoutScreen({
         Use the test card below. No real money is taken and no real policy is issued.
       </Alert>
 
-      <div className="mt-xl flex flex-col gap-xl">
+      <div className="@container mt-xl flex flex-col gap-xl">
         <TextField
           id={FIELD_IDS.cardNumber}
           label="Card number (test card)"
@@ -144,7 +144,8 @@ export function CheckoutScreen({
           onBlur={() => change({ cardNumber: formatCardNumber(details.cardNumber) })}
           error={errors.cardNumber}
         />
-        <div className="grid grid-cols-2 gap-lg">
+        {/* Side by side, even on phone (M12); stacked only when large text leaves too little room. */}
+        <div className="grid gap-xl @[18rem]:grid-cols-2 @[18rem]:gap-lg">
           <TextField
             id={FIELD_IDS.expiry}
             label="Expiry date"

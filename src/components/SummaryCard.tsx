@@ -25,7 +25,7 @@ export function SummaryCard({ title, rows, children, action, lead }: SummaryCard
   return (
     <section aria-labelledby={titleId} className="rounded-xl bg-subtle p-xl">
       {action ? (
-        <div className="flex items-baseline justify-between gap-lg">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-lg gap-y-sm">
           <div className="min-w-0">{heading}</div>
           <div className="shrink-0">{action}</div>
         </div>

@@ -5,7 +5,7 @@ import { Button } from '../components/Button.tsx';
 import { LoadingChecklist } from '../components/LoadingChecklist.tsx';
 import { Progress } from '../components/Progress.tsx';
 import { formatGBP } from '../data/facts.ts';
-import { progressFor } from '../data/steps.ts';
+import { PROBLEM_TITLES, documentTitle, progressFor } from '../data/steps.ts';
 import { requestQuote, type Quote } from '../services/pricing.ts';
 import { useAnswers } from '../state/answers.ts';
 
@@ -61,8 +61,11 @@ export function GeneratingScreen({ onQuoteReady, onCheckAnswers, announce, banne
   }, []);
 
   // Focus the heading when the failure appears, so it is read out.
+  // The tab title names the failure too (P5). A new step sets its own.
   useEffect(() => {
-    if (status === 'failed') headingRef.current?.focus();
+    if (status !== 'failed') return;
+    headingRef.current?.focus();
+    document.title = documentTitle('generating', PROBLEM_TITLES.quoteFailed);
   }, [status]);
 
   function tryAgain() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_STEP, STEPS, isStepId, nextStep, previousStep } from './steps.ts';
+import { APP_NAME, FIRST_STEP, PROBLEM_TITLES, STEPS, documentTitle, isStepId, nextStep, previousStep } from './steps.ts';
 
 describe('steps', () => {
   it('has the 13 steps in order, across three acts', () => {
@@ -37,5 +37,23 @@ describe('steps', () => {
     expect(isStepId('checkout')).toBe(true);
     expect(isStepId('edit')).toBe(false);
     expect(isStepId(undefined)).toBe(false);
+  });
+});
+
+describe('document title', () => {
+  it('names the step, then the site', () => {
+    expect(documentTitle('cover')).toBe('Choose cover | Willow Bakery cover quote');
+    expect(documentTitle('confirmation')).toBe(`You are covered | ${APP_NAME}`);
+  });
+
+  it('is different on every step', () => {
+    const titles = STEPS.map((step) => documentTitle(step.id));
+    expect(new Set(titles).size).toBe(STEPS.length);
+    expect(titles.every((title) => title.endsWith(` | ${APP_NAME}`))).toBe(true);
+  });
+
+  it('names a problem state that keeps its step (P5, P6, P7)', () => {
+    expect(documentTitle('checkout', PROBLEM_TITLES.paymentFailed)).toBe('Payment failed | Willow Bakery cover quote');
+    expect(documentTitle('quote', PROBLEM_TITLES.priceOutOfDate)).toBe('Your price needs updating | Willow Bakery cover quote');
   });
 });

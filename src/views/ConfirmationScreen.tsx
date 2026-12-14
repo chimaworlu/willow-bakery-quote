@@ -37,6 +37,7 @@ export function ConfirmationScreen({ onStartAgain, banner }: ConfirmationScreenP
   const receipt = [
     { label: 'Paid today', value: formatGBP(purchase.amount) },
     { label: 'Payment date', value: formatDateLong(purchase.paidAt) },
+    { label: 'Receipt number', value: purchase.receiptNumber },
     { label: 'Payment method', value: `Test card ending ${purchase.last4}` },
     { label: 'Remaining', value: `${schedule.remaining} monthly payments of ${formatGBP(schedule.monthly)}` },
   ];

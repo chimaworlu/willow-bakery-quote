@@ -144,6 +144,8 @@
 
   body {
     @apply bg-page font-sans text-body text-primary antialiased;
+    /* A word too long for its box (large text on a narrow screen) wraps instead of pushing the page sideways. */
+    overflow-wrap: break-word;
   }
 
   /*
