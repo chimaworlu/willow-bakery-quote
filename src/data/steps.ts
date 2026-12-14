@@ -79,8 +79,19 @@ const PROGRESS_BY_STEP: Partial<Record<StepId, number>> = {
 /** Steps that share a part but show their own name (design 6). */
 const PROGRESS_NAME_BY_STEP: Partial<Record<StepId, string>> = { generating: 'Working out your quote' };
 
-/** Progress bar position (1 to 5) for a step, or null when the bar is not shown. */
+/**
+ * Act 2 has its own bar of 4 parts (design 7). Only the first part is named
+ * in the designs so far; the rest are added with their screens.
+ */
+const ACT_2_PROGRESS: Partial<Record<StepId, { current: number; name: string }>> = {
+  quote: { current: 1, name: 'Your quote' },
+};
+const ACT_2_PARTS = 4;
+
+/** Progress bar position for a step, or null when the bar is not shown. */
 export function progressFor(id: StepId): { current: number; total: number; name: string } | null {
+  const act2 = ACT_2_PROGRESS[id];
+  if (act2) return { ...act2, total: ACT_2_PARTS };
   const current = PROGRESS_BY_STEP[id];
   if (!current) return null;
   return { current, total: PROGRESS_PARTS.length, name: PROGRESS_NAME_BY_STEP[id] ?? PROGRESS_PARTS[current - 1] };

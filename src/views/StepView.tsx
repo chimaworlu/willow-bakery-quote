@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { getStep, type EditSection, type StepId } from '../data/steps.ts';
-import { formatGBP } from '../data/facts.ts';
 import type { Quote } from '../services/pricing.ts';
 import { ActivityScreen } from './ActivityScreen.tsx';
 import { CheckAnswersScreen } from './CheckAnswersScreen.tsx';
 import { CoverScreen } from './CoverScreen.tsx';
 import { DetailsScreen } from './DetailsScreen.tsx';
 import { GeneratingScreen } from './GeneratingScreen.tsx';
+import { QuoteScreen } from './QuoteScreen.tsx';
 import { QuestionnaireScreen } from './QuestionnaireScreen.tsx';
 import { StepPlaceholder } from './StepPlaceholder.tsx';
 
@@ -18,10 +18,10 @@ type StepViewProps = {
   /** Notice under the progress bar (Welcome back, Saved). */
   banner?: ReactNode;
   onStartAgain?: (() => void) | null;
-  quote: Quote | null;
   onQuoteReady: (quote: Quote) => void;
   onCheckAnswers: () => void;
   announce: (message: string) => void;
+  onReviewAndBuy: () => void;
 };
 
 /**
@@ -36,10 +36,10 @@ export function StepView({
   onEdit,
   banner,
   onStartAgain,
-  quote,
   onQuoteReady,
   onCheckAnswers,
   announce,
+  onReviewAndBuy,
 }: StepViewProps) {
   const props = { step: getStep(step), onBack, onNext, banner };
   const screen = { onBack, onNext: onNext ?? (() => {}), banner, onStartAgain };
@@ -67,22 +67,7 @@ export function StepView({
       );
     // Act 2: Fix the mistake
     case 'quote':
-      // Placeholder for now, but shows the price so the quote can be seen working.
-      return (
-        <StepPlaceholder {...props}>
-          {quote ? (
-            <p className="mt-xl">
-              <span className="block text-small text-muted">Your monthly price</span>
-              <span className="text-price text-primary">{formatGBP(quote.monthlyPrice)}</span>
-              <span className="text-body text-secondary"> a month</span>
-            </p>
-          ) : (
-            <p className="mt-xl text-body text-secondary">
-              There is no quote for your current answers yet. Go back to Check your answers to get one.
-            </p>
-          )}
-        </StepPlaceholder>
-      );
+      return <QuoteScreen onReviewAndBuy={onReviewAndBuy} onCheckAnswers={onCheckAnswers} banner={banner} />;
     case 'updating':
       return <StepPlaceholder {...props} />;
     case 'updated':

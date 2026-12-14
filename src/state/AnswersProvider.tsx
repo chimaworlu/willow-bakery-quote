@@ -1,24 +1,59 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { quoteKey, type Quote } from '../services/pricing.ts';
 import { AnswersContext, EMPTY_ANSWERS, type Answers } from './answers.ts';
+import { quoteFailed as failed, saveEdit as save, type EditDraft, type PriceState } from './editAnswers.ts';
 
 type AnswersProviderProps = {
   /** Answers to start with, e.g. from a saved draft. Empty by default. */
   initial?: Answers;
   initialQuote?: Quote | null;
+  initialPreviousQuote?: Quote | null;
   children: ReactNode;
 };
 
-/** Holds the answers (and the quote for them) at app level, so Back and Next never lose anything. */
-export function AnswersProvider({ initial = EMPTY_ANSWERS, initialQuote = null, children }: AnswersProviderProps) {
-  const [answers, setAnswers] = useState<Answers>(initial);
-  const [storedQuote, setQuote] = useState<Quote | null>(initialQuote);
-  const update = useCallback((patch: Partial<Answers>) => setAnswers((current) => ({ ...current, ...patch })), []);
+/** Holds the answers (and the quotes for them) at app level, so Back and Next never lose anything. */
+export function AnswersProvider({
+  initial = EMPTY_ANSWERS,
+  initialQuote = null,
+  initialPreviousQuote = null,
+  children,
+}: AnswersProviderProps) {
+  const [state, setState] = useState<PriceState>({
+    answers: initial,
+    quote: initialQuote,
+    previousQuote: initialPreviousQuote,
+  });
+  const update = useCallback(
+    (patch: Partial<Answers>) => setState((current) => ({ ...current, answers: { ...current.answers, ...patch } })),
+    [],
+  );
+  const replace = useCallback((answers: Answers) => setState((current) => ({ ...current, answers })), []);
+  const setQuote = useCallback((quote: Quote | null) => setState((current) => ({ ...current, quote })), []);
+  const quoteFailed = useCallback(() => setState(failed), []);
+  // Answers at once (the panel needs the result to stay open, close, or move on).
+  const saveEdit = useCallback(
+    (draft: EditDraft) => {
+      const result = save(state, draft);
+      if (result.kind === 'changed') setState(result.state);
+      return result;
+    },
+    [state],
+  );
+
   // If the answers change after a quote exists, that quote no longer applies.
-  const quote = storedQuote && storedQuote.key === quoteKey(answers) ? storedQuote : null;
+  const quote = state.quote && state.quote.key === quoteKey(state.answers) ? state.quote : null;
   const value = useMemo(
-    () => ({ answers, update, replace: setAnswers, quote, setQuote }),
-    [answers, update, quote],
+    () => ({
+      answers: state.answers,
+      update,
+      replace,
+      quote,
+      setQuote,
+      previousQuote: state.previousQuote,
+      saveEdit,
+      quoteFailed,
+    }),
+    [state.answers, state.previousQuote, quote, update, replace, setQuote, saveEdit, quoteFailed],
   );
   return <AnswersContext.Provider value={value}>{children}</AnswersContext.Provider>;
 }

@@ -5,16 +5,18 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'secondary' | 'tertiary';
   /** Shows a spinner next to the label and blocks clicks. Pass the label for the busy state as children. */
   loading?: boolean;
+  /** Primary and secondary only: stay full width on every screen size (as in the edit panel). */
+  fullWidth?: boolean;
 };
 
 const base = 'inline-flex items-center justify-center gap-sm rounded-md transition-colors disabled:cursor-not-allowed';
 
 const variants = {
   primary:
-    'min-h-12 w-full px-xl py-md sm:w-auto text-button bg-brand text-on-brand hover:bg-brand-hover ' +
+    'min-h-12 w-full px-xl py-md text-button bg-brand text-on-brand hover:bg-brand-hover ' +
     'disabled:bg-disabled disabled:text-disabled',
   secondary:
-    'min-h-12 w-full px-xl py-md sm:w-auto text-button border border-input bg-page text-primary hover:bg-subtle ' +
+    'min-h-12 w-full px-xl py-md text-button border border-input bg-page text-primary hover:bg-subtle ' +
     'disabled:border-subtle disabled:bg-disabled disabled:text-disabled',
   tertiary:
     '-mx-sm px-sm py-xs text-body-strong text-link underline-offset-[0.25em] hover:underline ' +
@@ -31,6 +33,7 @@ export function Button({
   variant = 'primary',
   type = 'button',
   loading = false,
+  fullWidth = false,
   disabled,
   className = '',
   children,
@@ -41,7 +44,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`${base} ${variants[variant]} ${className}`}
+      className={`${base} ${variants[variant]} ${variant !== 'tertiary' && !fullWidth ? 'sm:w-auto' : ''} ${className}`}
       {...props}
     >
       {loading && <SpinnerIcon />}

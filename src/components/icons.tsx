@@ -48,6 +48,22 @@ export function SuccessIcon({ className = 'size-6' }: IconProps) {
   );
 }
 
+export function CloseIcon({ className = 'size-6' }: IconProps) {
+  return (
+    <svg {...common} className={className}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+export function ChevronDownIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <svg {...common} className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function CheckIcon({ className = 'size-4' }: IconProps) {
   return (
     <svg {...common} strokeWidth={3} className={className}>

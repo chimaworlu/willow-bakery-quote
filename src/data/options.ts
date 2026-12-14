@@ -48,6 +48,9 @@ export const CLAIMS_OPTIONS = [
 
 export type ClaimsId = (typeof CLAIMS_OPTIONS)[number]['id'];
 
+/** Previous claims in a few words, as the quote side panel and edit panel show them. */
+export const CLAIMS_SHORT: Record<ClaimsId, string> = { no: 'None', yes: 'Yes, I have made a claim' };
+
 export type CoverId = (typeof COVER_OPTIONS)[number]['id'];
 
 /** "Public liability and business equipment", "Public liability", ... in the order shown. */

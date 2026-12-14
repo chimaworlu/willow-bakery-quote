@@ -1,6 +1,9 @@
 import { Alert } from '../components/Alert.tsx';
 import { SummaryCard } from '../components/SummaryCard.tsx';
-import { activityLabel, coverSummary } from '../data/options.ts';
+import { Button } from '../components/Button.tsx';
+import { formatDateLong } from '../data/dates.ts';
+import { formatGBP } from '../data/facts.ts';
+import { CLAIMS_SHORT, activityLabel, coverSummary } from '../data/options.ts';
 import { stepIndex, type StepId } from '../data/steps.ts';
 import { useAnswers } from '../state/answers.ts';
 
@@ -12,9 +15,36 @@ const WHAT_TO_EXPECT = [
   'Check and get your price',
 ];
 
+type StepAsideProps = {
+  step: StepId;
+  /** Opens the edit panel (Your quote). */
+  onEditAnswers: () => void;
+};
+
 /** The side panel for each step. */
-export function StepAside({ step }: { step: StepId }) {
+export function StepAside({ step, onEditAnswers }: StepAsideProps) {
   const { answers } = useAnswers();
+
+  if (step === 'quote') {
+    const rows = [
+      { label: 'Business', value: answers.businessName.trim() },
+      { label: 'Employees', value: answers.employees === null ? '' : String(answers.employees) },
+      { label: 'Turnover', value: answers.annualTurnover === null ? '' : formatGBP(answers.annualTurnover) },
+      { label: 'Previous claims', value: answers.previousClaims ? CLAIMS_SHORT[answers.previousClaims] : '' },
+      { label: 'Cover starts', value: answers.coverStart ? formatDateLong(answers.coverStart) : '' },
+    ];
+    return (
+      <SummaryCard
+        title="Based on your answers"
+        rows={rows}
+        action={
+          <Button variant="tertiary" onClick={onEditAnswers}>
+            Edit answers
+          </Button>
+        }
+      />
+    );
+  }
 
   if (step === 'activity') {
     return (

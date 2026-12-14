@@ -19,6 +19,7 @@ import { AnswersProvider } from './state/AnswersProvider.tsx';
 import { hasAnyAnswers, useAnswers } from './state/answers.ts';
 import { resumeStep } from './state/resume.ts';
 import { loadDraft, resetDraft, saveDraft, type Draft } from './state/storage.ts';
+import { EditAnswersPanel } from './views/EditAnswersPanel.tsx';
 import { StepAside } from './views/StepAside.tsx';
 import { StepView } from './views/StepView.tsx';
 
@@ -43,20 +44,22 @@ export default function App() {
   });
 
   return (
-    <AnswersProvider initial={draft?.answers} initialQuote={draft?.quote}>
+    <AnswersProvider initial={draft?.answers} initialQuote={draft?.quote} initialPreviousQuote={draft?.previousQuote}>
       <Journey resumed={draft !== null} />
     </AnswersProvider>
   );
 }
 
 function Journey({ resumed }: { resumed: boolean }) {
-  const { answers, replace, quote, setQuote } = useAnswers();
+  const { answers, replace, quote, setQuote, previousQuote } = useAnswers();
   const mainRef = useRef<HTMLElement>(null);
   const [initialStep] = useState<StepId>(() => (resumed ? resumeStep(answers, quote) : FIRST_STEP));
   const { step, goTo, goBack } = useStepEngine(mainRef, initialStep);
 
-  // The edit panel is not a step: it will open over the current step. Unused for now.
-  const [editOpen] = useState(false);
+  // The edit panel is not a step: it opens over the step it was opened on, and
+  // is gone if that step changes (e.g. the browser Back button).
+  const [editOpenOn, setEditOpenOn] = useState<StepId | null>(null);
+  const editOpen = editOpenOn === step;
   // Set while walking through a section from an Edit link on Check answers.
   const [editing, setEditing] = useState<EditSection | null>(null);
   const [notice, setNotice] = useState<Notice>(() => (resumed ? { kind: 'welcome', step: initialStep } : null));
@@ -66,19 +69,20 @@ function Journey({ resumed }: { resumed: boolean }) {
 
   // Save after every change of answers, quote or step (nothing to save until something is answered).
   useEffect(() => {
-    if (hasAnyAnswers(answers)) saveDraft({ step, answers, quote });
-  }, [answers, quote, step]);
+    if (hasAnyAnswers(answers)) saveDraft({ step, answers, quote, previousQuote });
+  }, [answers, quote, previousQuote, step]);
 
   const onSave = useCallback(() => {
     // Saves as is, unfinished or invalid fields included: no validation here.
-    setNotice({ kind: saveDraft({ step, answers, quote }) ? 'saved' : 'save-failed', step });
-  }, [step, answers, quote]);
+    setNotice({ kind: saveDraft({ step, answers, quote, previousQuote }) ? 'saved' : 'save-failed', step });
+  }, [step, answers, quote, previousQuote]);
 
   const startOver = useCallback(() => {
     const fresh = resetDraft();
     forgetQuotes();
     replace(fresh.answers);
     setQuote(fresh.quote);
+    setEditOpenOn(null);
     setEditing(null);
     setNotice(null);
     goTo(fresh.step);
@@ -136,7 +140,11 @@ function Journey({ resumed }: { resumed: boolean }) {
   return (
     <>
       <Header mainId={MAIN_ID} onSave={onSave} />
-      <PageLayout mainId={MAIN_ID} mainRef={mainRef} aside={hasAside(step) ? <StepAside step={step} /> : undefined}>
+      <PageLayout
+        mainId={MAIN_ID}
+        mainRef={mainRef}
+        aside={hasAside(step) ? <StepAside step={step} onEditAnswers={() => setEditOpenOn(step)} /> : undefined}
+      >
         <div data-edit-open={editOpen}>
           <StepView
             key={step}
@@ -146,10 +154,10 @@ function Journey({ resumed }: { resumed: boolean }) {
             onEdit={onEdit}
             banner={banner}
             onStartAgain={shown === 'welcome' ? startOver : null}
-            quote={quote}
             onQuoteReady={onQuoteReady}
             onCheckAnswers={() => goTo('check')}
             announce={setAnnouncement}
+            onReviewAndBuy={() => goTo('review')}
           />
         </div>
       </PageLayout>
@@ -157,6 +165,16 @@ function Journey({ resumed }: { resumed: boolean }) {
         {announcement}
       </p>
       <DemoControls onReset={onResetDemo} />
+      {editOpen && (
+        <EditAnswersPanel
+          onClose={() => setEditOpenOn(null)}
+          onSaved={(changed) => {
+            setEditOpenOn(null);
+            // A real change: the old quote is kept as previousQuote, and step 9 works out the new price.
+            if (changed) goTo('updating');
+          }}
+        />
+      )}
     </>
   );
 }

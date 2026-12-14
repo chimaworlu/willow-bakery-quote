@@ -9,7 +9,7 @@ import { EMPTY_ANSWERS, type Answers } from './answers.ts';
 /** Bump the version in the key if the saved shape ever changes. */
 export const STORAGE_KEY = 'willow-quote-v1';
 
-export type Draft = { step: StepId; answers: Answers; quote: Quote | null };
+export type Draft = { step: StepId; answers: Answers; quote: Quote | null; previousQuote: Quote | null };
 
 /** The bits of Storage we use, so tests can pass a fake. */
 export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -60,10 +60,11 @@ export function sanitizeAnswers(raw: unknown): Answers {
 const isNumberOrNull = (value: unknown) => value === null || (typeof value === 'number' && Number.isFinite(value));
 
 /**
- * A saved quote, if it is whole and was priced for these answers; else null.
+ * A saved quote, if it is whole and was priced for these answers (any
+ * answers when `answers` is null, for the quote before an edit); else null.
  * Never trusts the stored price: it must match facts.ts for the employees.
  */
-export function sanitizeQuote(raw: unknown, answers: Answers): Quote | null {
+export function sanitizeQuote(raw: unknown, answers: Answers | null): Quote | null {
   if (!raw || typeof raw !== 'object') return null;
   const q = raw as Record<string, unknown>;
   const cover = (q.cover && typeof q.cover === 'object' ? q.cover : null) as Record<string, unknown> | null;
@@ -71,7 +72,7 @@ export function sanitizeQuote(raw: unknown, answers: Answers): Quote | null {
   if (
     typeof q.id !== 'string' ||
     typeof q.key !== 'string' ||
-    q.key !== quoteKey(answers) ||
+    (answers !== null && q.key !== quoteKey(answers)) ||
     (employees !== 2 && employees !== 3 && employees !== 4) ||
     q.monthlyPrice !== facts.monthlyPrice[employees] ||
     typeof q.createdAt !== 'string' ||
@@ -95,10 +96,16 @@ export function loadDraft(storage: DraftStorage | null = browserStorage()): Draf
     if (!stored) return null;
     const parsed: unknown = JSON.parse(stored);
     if (!parsed || typeof parsed !== 'object' || !('answers' in parsed)) return null;
-    const { step, answers, quote } = parsed as { step?: unknown; answers?: unknown; quote?: unknown };
+    const { step, answers, quote, previousQuote } = parsed as Record<string, unknown>;
     if (!answers || typeof answers !== 'object') return null;
     const clean = sanitizeAnswers(answers);
-    return { step: isStepId(step) ? step : FIRST_STEP, answers: clean, quote: sanitizeQuote(quote, clean) };
+    return {
+      step: isStepId(step) ? step : FIRST_STEP,
+      answers: clean,
+      quote: sanitizeQuote(quote, clean),
+      // Priced for the answers before an edit, so it is not checked against today's answers.
+      previousQuote: sanitizeQuote(previousQuote, null),
+    };
   } catch {
     return null;
   }
@@ -130,5 +137,5 @@ export function clearDraft(storage: DraftStorage | null = browserStorage()): voi
  */
 export function resetDraft(storage: DraftStorage | null = browserStorage()): Draft {
   clearDraft(storage);
-  return { step: FIRST_STEP, answers: { ...EMPTY_ANSWERS, covers: [] }, quote: null };
+  return { step: FIRST_STEP, answers: { ...EMPTY_ANSWERS, covers: [] }, quote: null, previousQuote: null };
 }

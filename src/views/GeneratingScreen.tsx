@@ -25,16 +25,16 @@ type Status = 'loading' | 'retrying' | 'failed';
 
 /** Screen 6 (designs 6 and P5): works out the quote, or explains that it could not. */
 export function GeneratingScreen({ onQuoteReady, onCheckAnswers, announce, banner }: GeneratingScreenProps) {
-  const { answers } = useAnswers();
+  const { answers, quoteFailed } = useAnswers();
   const [status, setStatus] = useState<Status>('loading');
   const [elapsed, setElapsed] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const mounted = useRef(true);
   // Latest callbacks, so the request below runs once without re-subscribing.
-  const callbacks = useRef({ onQuoteReady, announce });
+  const callbacks = useRef({ onQuoteReady, announce, quoteFailed });
   useEffect(() => {
-    callbacks.current = { onQuoteReady, announce };
-  }, [onQuoteReady, announce]);
+    callbacks.current = { onQuoteReady, announce, quoteFailed };
+  }, [onQuoteReady, announce, quoteFailed]);
 
   function run() {
     return requestQuote(answers).then(
@@ -45,6 +45,8 @@ export function GeneratingScreen({ onQuoteReady, onCheckAnswers, announce, banne
       },
       () => {
         if (!mounted.current) return;
+        // No price may survive a failure: not in the store, not in the saved draft.
+        callbacks.current.quoteFailed();
         callbacks.current.announce('We could not work out your quote. Your answers are saved.');
         setStatus('failed');
       },

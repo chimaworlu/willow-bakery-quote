@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { IsoDate } from '../data/facts.ts';
 import type { ActivityId, ClaimsId, CoverId } from '../data/options.ts';
 import type { Quote } from '../services/pricing.ts';
+import type { EditDraft, EditResult } from './editAnswers.ts';
 
 /**
  * Everything the person has told us, entered once and reused on every screen.
@@ -64,6 +65,12 @@ export type AnswersContextValue = {
    */
   quote: Quote | null;
   setQuote: (quote: Quote | null) => void;
+  /** The quote from before the last edit (design 10 shows it beside the new price). */
+  previousQuote: Quote | null;
+  /** Saves the edit panel. See saveEdit in editAnswers.ts. */
+  saveEdit: (draft: EditDraft) => EditResult;
+  /** A quote request failed: drop the current quote. */
+  quoteFailed: () => void;
 };
 
 export const AnswersContext = createContext<AnswersContextValue | null>(null);
