@@ -56,6 +56,11 @@
   --spacing-3xl: 3rem; /* 48 */
   --spacing-4xl: 4rem; /* 64 */
 
+  /* Layout widths: max-w-form, w-aside, max-w-page */
+  --container-form: 40rem; /* 640 */
+  --container-aside: 26rem; /* 416 */
+  --container-page: 70rem; /* form + 4xl gap + aside */
+
   /* Radius: rounded-* */
   --radius-sm: 0.375rem; /* 6 */
   --radius-md: 0.625rem; /* 10 */

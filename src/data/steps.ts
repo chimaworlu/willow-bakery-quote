@@ -1,0 +1,59 @@
+/**
+ * The journey, in order. One `step` state in App picks which view shows.
+ * There is no router and the URL never changes.
+ */
+
+export type ActId = 1 | 2 | 3;
+
+export const ACTS: Record<ActId, string> = {
+  1: 'Get a price',
+  2: 'Fix the mistake',
+  3: 'Pay',
+};
+
+export const STEPS = [
+  // Act 1: Get a price
+  { id: 'activity', act: 1, title: 'What does your business do?' },
+  { id: 'details', act: 1, title: 'Tell us about your business' },
+  { id: 'cover', act: 1, title: 'Choose your cover' },
+  { id: 'questionnaire', act: 1, title: 'A few questions' },
+  { id: 'check', act: 1, title: 'Check your answers' },
+  { id: 'generating', act: 1, title: 'Getting your price' },
+  // Act 2: Fix the mistake
+  { id: 'quote', act: 2, title: 'Your quote' },
+  { id: 'updating', act: 2, title: 'Updating your quote' },
+  { id: 'updated', act: 2, title: 'Your updated quote' },
+  // Act 3: Pay
+  { id: 'review', act: 3, title: 'Review your policy' },
+  { id: 'checkout', act: 3, title: 'Pay for your cover' },
+  { id: 'processing', act: 3, title: 'Processing your payment' },
+  { id: 'confirmation', act: 3, title: "You're covered" },
+] as const satisfies readonly { id: string; act: ActId; title: string }[];
+
+export type Step = (typeof STEPS)[number];
+export type StepId = Step['id'];
+
+export const FIRST_STEP: StepId = STEPS[0].id;
+
+export function isStepId(value: unknown): value is StepId {
+  return STEPS.some((step) => step.id === value);
+}
+
+export function stepIndex(id: StepId): number {
+  return STEPS.findIndex((step) => step.id === id);
+}
+
+export function getStep(id: StepId): Step {
+  return STEPS[stepIndex(id)];
+}
+
+/** The step after `id`, or null on the last step. */
+export function nextStep(id: StepId): StepId | null {
+  return STEPS[stepIndex(id) + 1]?.id ?? null;
+}
+
+/** The step before `id`, or null on the first step. */
+export function previousStep(id: StepId): StepId | null {
+  const index = stepIndex(id);
+  return index > 0 ? STEPS[index - 1].id : null;
+}

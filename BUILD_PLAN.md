@@ -1,7 +1,7 @@
 # Willow Bakery cover quote: build plan
 
 - [x] **1. Foundation**: Vite + React + TypeScript + Tailwind v4, Geist font, design tokens (`src/index.css`), base HTML and meta tags, favicons, focus ring, skip link, header, typed facts file (`src/data/facts.ts`) with a totals test.
-- [ ] **2. Shell + step state**: page layout and one `step` state in `App.tsx` that swaps views with conditional rendering (no router).
+- [x] **2. Shell + step state**: header (logo, Save), form column + side panel layout from the design, 13 steps in `src/data/steps.ts`, one `step` state with browser Back support and focus on each new h1, placeholder view per step, `editOpen` flag (unused yet).
 - [ ] **3. Get a price**: the quote screen.
 - [ ] **4. Fix the mistake**: correct employees from 2 to 4 and show the new price (£65 to £82 a month).
 - [ ] **5. Pay**: 12 monthly payments of £82 (£984), first £82 at checkout, test card.
