@@ -5,6 +5,7 @@ import { FIRST_STEP, isStepId, type StepId } from '../data/steps.ts';
 import { parseWholeNumber, parseWholePounds } from '../data/validation.ts';
 import { quoteKey, type Quote } from '../services/pricing.ts';
 import { EMPTY_ANSWERS, type Answers } from './answers.ts';
+import type { Purchase } from '../services/payment.ts';
 import type { Acceptance } from './editAnswers.ts';
 
 /** Bump the version in the key if the saved shape ever changes. */
@@ -16,7 +17,34 @@ export type Draft = {
   quote: Quote | null;
   previousQuote: Quote | null;
   acceptance: Acceptance | null;
+  /** The demo purchase. Only its last 4 card digits are kept: never the card details. */
+  purchase: Purchase | null;
 };
+
+/** A saved purchase only if it is whole and is for the saved quote at its price. */
+export function sanitizePurchase(raw: unknown, quote: Quote | null): Purchase | null {
+  if (!raw || typeof raw !== 'object' || !quote) return null;
+  const p = raw as Record<string, unknown>;
+  if (
+    p.policyRef !== facts.policyRef ||
+    p.receiptNumber !== facts.receiptNumber ||
+    p.quoteId !== quote.id ||
+    p.amount !== quote.monthlyPrice ||
+    typeof p.last4 !== 'string' ||
+    !/^\d{4}$/.test(p.last4) ||
+    typeof p.paidAt !== 'string'
+  ) {
+    return null;
+  }
+  return {
+    policyRef: facts.policyRef,
+    receiptNumber: facts.receiptNumber,
+    quoteId: quote.id,
+    amount: quote.monthlyPrice,
+    last4: p.last4,
+    paidAt: p.paidAt as Purchase['paidAt'],
+  };
+}
 
 /** A saved acceptance only if it names the saved quote; anything else (tampered, stale) is dropped. */
 export function sanitizeAcceptance(raw: unknown, quote: Quote | null): Acceptance | null {
@@ -110,7 +138,7 @@ export function loadDraft(storage: DraftStorage | null = browserStorage()): Draf
     if (!stored) return null;
     const parsed: unknown = JSON.parse(stored);
     if (!parsed || typeof parsed !== 'object' || !('answers' in parsed)) return null;
-    const { step, answers, quote, previousQuote, acceptance } = parsed as Record<string, unknown>;
+    const { step, answers, quote, previousQuote, acceptance, purchase } = parsed as Record<string, unknown>;
     if (!answers || typeof answers !== 'object') return null;
     const clean = sanitizeAnswers(answers);
     const cleanQuote = sanitizeQuote(quote, clean);
@@ -121,6 +149,7 @@ export function loadDraft(storage: DraftStorage | null = browserStorage()): Draf
       // Priced for the answers before an edit, so it is not checked against today's answers.
       previousQuote: sanitizeQuote(previousQuote, null),
       acceptance: sanitizeAcceptance(acceptance, cleanQuote),
+      purchase: sanitizePurchase(purchase, cleanQuote),
     };
   } catch {
     return null;
@@ -153,5 +182,5 @@ export function clearDraft(storage: DraftStorage | null = browserStorage()): voi
  */
 export function resetDraft(storage: DraftStorage | null = browserStorage()): Draft {
   clearDraft(storage);
-  return { step: FIRST_STEP, answers: { ...EMPTY_ANSWERS, covers: [] }, quote: null, previousQuote: null, acceptance: null };
+  return { step: FIRST_STEP, answers: { ...EMPTY_ANSWERS, covers: [] }, quote: null, previousQuote: null, acceptance: null, purchase: null };
 }

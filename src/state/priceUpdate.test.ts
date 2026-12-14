@@ -122,7 +122,7 @@ describe('"Fail the next price update"', () => {
 
   it('a failed update keeps the corrected answers and previousQuote, creates no quote, and one retry makes one quote', async () => {
     const first = await quoteFor(2);
-    const edited = saveEdit({ answers: answers(2), quote: first, previousQuote: null, acceptance: null }, {
+    const edited = saveEdit({ answers: answers(2), quote: first, previousQuote: null, acceptance: null, purchase: null }, {
       ...editDraftFrom(answers(2)),
       employeesText: '4',
     });

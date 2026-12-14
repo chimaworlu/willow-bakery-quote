@@ -26,7 +26,23 @@ type StepAsideProps = {
 export function StepAside({ step, onEditAnswers }: StepAsideProps) {
   const { answers, quote, previousQuote } = useAnswers();
 
-  if (step === 'review' && quote) {
+  if (step === 'confirmation' && quote) {
+    return (
+      <SummaryCard title="What happens next">
+        <p className="mt-md text-body text-secondary wrap-anywhere">
+          A copy of your policy and receipt will be sent to {answers.contactEmail.trim()}.
+        </p>
+        <p className="mt-md text-body text-secondary">
+          Your next payment of {formatGBP(quote.monthlyPrice)} is due one month after your cover starts.
+        </p>
+        <Alert title="This is a demo" className="mt-lg">
+          No real payment was taken and no real policy was issued.
+        </Alert>
+      </SummaryCard>
+    );
+  }
+
+  if ((step === 'review' || step === 'checkout' || step === 'processing') && quote) {
     const schedule = paymentSchedule(quote.monthlyPrice);
     const rows = [
       { label: 'Cover', value: coverSummary(quote.cover.covers) },
@@ -36,6 +52,7 @@ export function StepAside({ step, onEditAnswers }: StepAsideProps) {
       { label: 'Total', value: formatGBP(schedule.total) },
       { label: 'Extra fees', value: schedule.extraFees === 0 ? 'None' : formatGBP(schedule.extraFees) },
     ];
+    if (step !== 'review') return <SummaryCard title="Order summary" rows={rows} />;
     return (
       <SummaryCard
         title="Your quote"

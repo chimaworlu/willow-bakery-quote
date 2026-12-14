@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
-import { getStep, type EditSection, type StepId } from '../data/steps.ts';
+import type { EditSection, StepId } from '../data/steps.ts';
+import type { CardDetails } from '../data/validation.ts';
+import type { Purchase } from '../services/payment.ts';
 import type { Quote } from '../services/pricing.ts';
 import { ActivityScreen } from './ActivityScreen.tsx';
+import { CheckoutScreen } from './CheckoutScreen.tsx';
+import { ConfirmationScreen } from './ConfirmationScreen.tsx';
 import { CheckAnswersScreen } from './CheckAnswersScreen.tsx';
 import { CoverScreen } from './CoverScreen.tsx';
 import { DetailsScreen } from './DetailsScreen.tsx';
@@ -11,7 +15,6 @@ import { ReviewScreen } from './ReviewScreen.tsx';
 import { UpdatedScreen } from './UpdatedScreen.tsx';
 import { UpdatingScreen } from './UpdatingScreen.tsx';
 import { QuestionnaireScreen } from './QuestionnaireScreen.tsx';
-import { StepPlaceholder } from './StepPlaceholder.tsx';
 
 type StepViewProps = {
   step: StepId;
@@ -30,6 +33,14 @@ type StepViewProps = {
   onUpdated: (quote: Quote) => void;
   onUpdateFailed: () => void;
   onContinueToPayment: () => void;
+  cardDetails: CardDetails;
+  onCardDetailsChange: (details: CardDetails) => void;
+  paymentFailed: boolean;
+  onPay: () => void;
+  onPaid: (purchase: Purchase) => void;
+  onPayFailed: () => void;
+  /** Start again from the confirmation: clears everything and goes to step 1. */
+  onStartOver: () => void;
 };
 
 /**
@@ -53,8 +64,14 @@ export function StepView({
   onUpdated,
   onUpdateFailed,
   onContinueToPayment,
+  cardDetails,
+  onCardDetailsChange,
+  paymentFailed,
+  onPay,
+  onPaid,
+  onPayFailed,
+  onStartOver,
 }: StepViewProps) {
-  const props = { step: getStep(step), onBack, onNext, banner };
   const screen = { onBack, onNext: onNext ?? (() => {}), banner, onStartAgain };
 
   switch (step) {
@@ -112,11 +129,23 @@ export function StepView({
         />
       );
     case 'checkout':
-      return <StepPlaceholder {...props} />;
     case 'processing':
-      return <StepPlaceholder {...props} />;
+      return (
+        <CheckoutScreen
+          mode={step}
+          details={cardDetails}
+          onDetailsChange={onCardDetailsChange}
+          failed={paymentFailed}
+          onPay={onPay}
+          onPaid={onPaid}
+          onPayFailed={onPayFailed}
+          onBack={onBack}
+          announce={announce}
+          banner={banner}
+        />
+      );
     case 'confirmation':
-      return <StepPlaceholder {...props} />;
+      return <ConfirmationScreen onStartAgain={onStartOver} banner={banner} />;
     default: {
       const missing: never = step;
       throw new Error(`No view for step ${String(missing)}`);

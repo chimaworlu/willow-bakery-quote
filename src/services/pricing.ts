@@ -1,6 +1,7 @@
 import { facts, type EmployeeCount, type IsoDate } from '../data/facts.ts';
 import type { CoverId } from '../data/options.ts';
 import type { Answers } from '../state/answers.ts';
+import { createSwitch, type DemoSwitch } from './demoSwitch.ts';
 
 /**
  * Fake rating service. Prices come from facts.ts. It answers after about
@@ -64,27 +65,7 @@ export function monthlyPriceFor(employees: number | null): number | null {
 
 // --- Demo switches: fail the next request of one kind (once) -----------------
 
-export type DemoSwitch = {
-  get: () => boolean;
-  set: (value: boolean) => void;
-  subscribe: (listener: () => void) => () => void;
-};
-
-function createSwitch(): DemoSwitch {
-  let on = false;
-  const listeners = new Set<() => void>();
-  return {
-    get: () => on,
-    set(value) {
-      on = value;
-      listeners.forEach((listener) => listener());
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-  };
-}
+export type { DemoSwitch };
 
 /** "Fail the next quote": the first quote (screen 6) only. */
 export const demoFailure = createSwitch();

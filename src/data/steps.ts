@@ -80,14 +80,17 @@ const PROGRESS_BY_STEP: Partial<Record<StepId, number>> = {
 const PROGRESS_NAME_BY_STEP: Partial<Record<StepId, string>> = { generating: 'Working out your quote' };
 
 /**
- * Act 2 has its own bar of 4 parts (design 7). Only the first part is named
- * in the designs so far; the rest are added with their screens.
+ * Acts 2 and 3 share their own bar of 4 parts (designs 7 to 14): Your quote
+ * (screens 7 to 10), Review and accept, Pay (12 and 13), Done.
  */
 const ACT_2_PROGRESS: Partial<Record<StepId, { current: number; name: string }>> = {
   quote: { current: 1, name: 'Your quote' },
   updating: { current: 1, name: 'Updating your price' },
   updated: { current: 1, name: 'Your updated quote' },
   review: { current: 2, name: 'Review and accept' },
+  checkout: { current: 3, name: 'Pay' },
+  processing: { current: 3, name: 'Pay' },
+  confirmation: { current: 4, name: 'Done' },
 };
 const ACT_2_PARTS = 4;
 
@@ -135,4 +138,18 @@ export function hasAside(step: StepId): boolean {
  * Loading steps (screens 6 and 9): a moment, not a place to go back to.
  * They are never put back in history when it is rebuilt after a reload.
  */
-export const TRANSIENT_STEPS: ReadonlySet<StepId> = new Set<StepId>(['generating', 'updating']);
+export const TRANSIENT_STEPS: ReadonlySet<StepId> = new Set<StepId>(['generating', 'updating', 'processing']);
+
+/**
+ * The step to show for `step`, so nobody can pay twice or pay unaccepted:
+ * - with a purchase, review, checkout and payment show the confirmation;
+ * - without one, the confirmation shows review (which explains what is missing);
+ * - checkout and payment need an accepted quote, else review.
+ */
+export function guardStep(step: StepId, state: { purchased: boolean; accepted: boolean }): StepId {
+  const paying = step === 'review' || step === 'checkout' || step === 'processing';
+  if (state.purchased) return paying ? 'confirmation' : step;
+  if (step === 'confirmation') return 'review';
+  if ((step === 'checkout' || step === 'processing') && !state.accepted) return 'review';
+  return step;
+}

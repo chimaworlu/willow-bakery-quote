@@ -1,5 +1,6 @@
 import { parseDateInput } from '../data/dates.ts';
 import { validateQuestions, parseWholeNumber, parseWholePounds, type QuestionsErrors } from '../data/validation.ts';
+import type { Purchase } from '../services/payment.ts';
 import { quoteKey, type Quote } from '../services/pricing.ts';
 import type { Answers } from './answers.ts';
 
@@ -45,6 +46,8 @@ export type PriceState = {
   previousQuote: Quote | null;
   /** "I have read and accept this quote" (screen 11). Counts only for the quote with this id. */
   acceptance: Acceptance | null;
+  /** The demo purchase, once paid (screen 14). */
+  purchase: Purchase | null;
 };
 
 export type Acceptance = { quoteId: string };
@@ -74,7 +77,13 @@ export function saveEdit(state: PriceState, draft: EditDraft): EditResult {
   if (quoteKey(answers) === quoteKey(state.answers)) return { kind: 'unchanged' };
   return {
     kind: 'changed',
-    state: { answers, quote: null, previousQuote: state.quote ?? state.previousQuote, acceptance: null },
+    state: {
+      answers,
+      quote: null,
+      previousQuote: state.quote ?? state.previousQuote,
+      acceptance: null,
+      purchase: state.purchase,
+    },
   };
 }
 

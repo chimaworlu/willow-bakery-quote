@@ -2,7 +2,8 @@ import { createContext, useContext } from 'react';
 import type { IsoDate } from '../data/facts.ts';
 import type { ActivityId, ClaimsId, CoverId } from '../data/options.ts';
 import type { Quote } from '../services/pricing.ts';
-import type { Acceptance, EditDraft, EditResult } from './editAnswers.ts';
+import type { Purchase } from '../services/payment.ts';
+import type { Acceptance, EditDraft, EditResult, PriceState } from './editAnswers.ts';
 
 /**
  * Everything the person has told us, entered once and reused on every screen.
@@ -77,6 +78,11 @@ export type AnswersContextValue = {
   accepted: boolean;
   /** Tick or untick "I have read and accept this quote" for the current quote. */
   setAccepted: (accepted: boolean) => void;
+  /** The demo purchase, once paid. */
+  purchase: Purchase | null;
+  setPurchase: (purchase: Purchase) => void;
+  /** Replaces everything at once (Start again, Reset demo). */
+  reset: (state: PriceState) => void;
 };
 
 export const AnswersContext = createContext<AnswersContextValue | null>(null);

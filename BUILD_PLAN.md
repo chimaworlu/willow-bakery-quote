@@ -10,7 +10,7 @@
   - [x] **4b. Updated price**: Updating your price (design 9) works out the new price after an edit; Your price has been updated (designs 10, M10) shows it beside the previous one (£65 to £82 a month) with an explanation built from the two quotes. If the update fails, the quote screen shows the price as out of date (P6) with Try again and Review and buy disabled. Demo switch "Fail the next price update". Resume opens at step 10 or P6, and rebuilt history skips the loading steps.
 - [ ] **5. Pay**: 12 monthly payments of £82 (£984), first £82 at checkout, test card.
   - [x] **5a. Review and accept**: screen 11 (designs 11, 11b, M11) with the cover, cover dates (start to a year less a day), 12 monthly payments, total, due today and no extra fees, all from the current quote and facts.ts. An explicit accept box: Continue is unavailable until it is ticked, with a hint saying why. The acceptance is saved as { quoteId } and counts only for that quote; a saved change clears it. Resume opens at step 11 when the quote is accepted.
-  - [ ] **5b. Checkout**: pay the first monthly payment with the test card, then processing and confirmation.
+  - [x] **5b. Checkout**: pay the first monthly payment with the test card, then processing and confirmation.
 - [ ] **6. Problem states**: errors, declines and other unhappy paths.
 - [ ] **7. Deploy + replay notes**: deploy, make the Open Graph image URLs absolute, write notes for replaying the journey.
 

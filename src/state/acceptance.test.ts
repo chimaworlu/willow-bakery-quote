@@ -41,7 +41,7 @@ const quote: Quote = {
   createdAt: '2026-12-07T10:00:00.000Z',
 };
 
-const accepted: PriceState = { answers, quote, previousQuote: null, acceptance: { quoteId: quote.id } };
+const accepted: PriceState = { answers, quote, previousQuote: null, acceptance: { quoteId: quote.id }, purchase: null };
 
 function memoryStorage(initial: Record<string, string> = {}): DraftStorage {
   const data = { ...initial };

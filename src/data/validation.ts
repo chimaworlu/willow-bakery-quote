@@ -30,6 +30,12 @@ export const MESSAGES = {
   coverStartMissing: 'Enter the date you want cover to start',
   coverStartFormat: 'Enter a real date, like 7 December 2026',
   coverStartPast: `Cover cannot start before ${formatDateLong(facts.today)}`,
+  cardNumber: 'Use the test card shown above. This is a demo, so no other card is accepted.',
+  expiryMissing: 'Enter the expiry date, like 12/30',
+  expiryFormat: 'Enter the expiry date as MM/YY, like 12/30',
+  expiryPast: 'This card has expired. Use the test card shown above.',
+  cvc: 'Enter the 3-digit security code from the back of the card',
+  cardName: 'Enter the name on the card',
 } as const;
 
 /** Something, then @, then a domain with at least one dot. No spaces. */
@@ -126,4 +132,51 @@ export function validateQuestions(
   const coverStart = validateCoverStart(answers.coverStartText);
   if (coverStart) errors.coverStart = coverStart;
   return errors;
+}
+
+/** What the checkout form holds, as typed. Kept in memory only, never saved. */
+export type CardDetails = { cardNumber: string; expiry: string; cvc: string; name: string };
+export type CardField = keyof CardDetails;
+export type CardErrors = Partial<Record<CardField, string>>;
+
+/** The card number without spaces. */
+export function cardDigits(text: string): string {
+  return text.replace(/\s+/g, '');
+}
+
+/** "4242424242424242" to "4242 4242 4242 4242"; anything that is not all digits stays as typed. */
+export function formatCardNumber(text: string): string {
+  const digits = cardDigits(text);
+  return /^\d+$/.test(digits) ? digits.replace(/(\d{4})(?=\d)/g, '$1 ') : text;
+}
+
+/** MM/YY that is a real month and not before the month of facts.today. */
+export function validateExpiry(text: string, today: IsoDate = facts.today): string | null {
+  const value = text.trim();
+  if (!value) return MESSAGES.expiryMissing;
+  const match = /^(\d{2})\s*\/\s*(\d{2})$/.exec(value);
+  if (!match) return MESSAGES.expiryFormat;
+  const month = Number(match[1]);
+  if (month < 1 || month > 12) return MESSAGES.expiryFormat;
+  const [todayYear, todayMonth] = today.split('-').map(Number);
+  const year = 2000 + Number(match[2]);
+  if (year < todayYear || (year === todayYear && month < todayMonth)) return MESSAGES.expiryPast;
+  return null;
+}
+
+/** Screen 12. Only the test card is accepted. Errors come back in page order. */
+export function validateCard(details: CardDetails, today: IsoDate = facts.today): CardErrors {
+  const errors: CardErrors = {};
+  if (cardDigits(details.cardNumber) !== cardDigits(facts.testCard.number)) errors.cardNumber = MESSAGES.cardNumber;
+  const expiry = validateExpiry(details.expiry, today);
+  if (expiry) errors.expiry = expiry;
+  if (!/^\d{3}$/.test(details.cvc.trim())) errors.cvc = MESSAGES.cvc;
+  if (!details.name.trim()) errors.name = MESSAGES.cardName;
+  return errors;
+}
+
+/** The form prefilled with the test card from facts.ts. */
+export function testCardDetails(): CardDetails {
+  const { number, expiry, cvc, name } = facts.testCard;
+  return { cardNumber: number, expiry, cvc, name };
 }

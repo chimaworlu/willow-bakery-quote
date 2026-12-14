@@ -1,4 +1,5 @@
 import { useId, useState, useSyncExternalStore } from 'react';
+import { demoPaymentFailure } from '../services/payment.ts';
 import { demoFailure, demoUpdateFailure, type DemoSwitch } from '../services/pricing.ts';
 
 type DemoControlsProps = {
@@ -46,6 +47,11 @@ export function DemoControls({ onReset }: DemoControlsProps) {
               hint="Fails the next price update after an edit once, then switches itself off."
               control={demoUpdateFailure}
             />
+            <DemoSwitchRow
+              label="Fail the next payment"
+              hint="Fails the next payment once, then switches itself off."
+              control={demoPaymentFailure}
+            />
             <div>
               <button
                 type="button"
@@ -55,7 +61,7 @@ export function DemoControls({ onReset }: DemoControlsProps) {
                 Reset demo
               </button>
               <p className="mt-xs text-small text-muted">
-                Clears saved answers and quotes, turns both switches off, and starts again at step 1.
+                Clears saved answers, quotes and the purchase, turns all switches off, and starts again at step 1.
               </p>
             </div>
           </section>

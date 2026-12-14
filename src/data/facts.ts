@@ -34,6 +34,8 @@ export type Facts = {
   /** Monthly price by number of employees. */
   monthlyPrice: Record<EmployeeCount, number>;
   policyRef: string;
+  /** The demo receipt number, kept with the purchase. */
+  receiptNumber: string;
   payment: {
     instalments: number;
     monthly: number;
@@ -82,6 +84,7 @@ export const facts: Facts = {
   },
   monthlyPrice,
   policyRef: 'DEMO-WB-001',
+  receiptNumber: 'DEMO-RCPT-001',
   payment: {
     instalments,
     monthly,
