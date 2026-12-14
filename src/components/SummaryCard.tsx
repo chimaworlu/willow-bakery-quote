@@ -25,7 +25,7 @@ export function SummaryCard({ title, rows, children }: SummaryCardProps) {
               className="border-b border-default py-md sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-baseline sm:gap-lg"
             >
               <dt className="text-small text-muted">{row.label}</dt>
-              <dd className="mt-xs text-body text-primary sm:mt-0">{row.value}</dd>
+              <dd className="mt-xs text-body text-primary wrap-anywhere sm:mt-0">{row.value}</dd>
             </div>
           ))}
         </dl>

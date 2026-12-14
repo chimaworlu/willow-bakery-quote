@@ -96,7 +96,7 @@ export function CheckAnswersScreen({ onBack, onNext, onEdit, banner, onStartAgai
             aria-labelledby={`check-${section.id}`}
             className="rounded-lg border border-default bg-page p-xl"
           >
-            <div className="flex items-baseline justify-between gap-lg">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-lg gap-y-xs">
               <h2 id={`check-${section.id}`} className="text-h3 text-primary">
                 {section.title}
               </h2>
@@ -112,7 +112,7 @@ export function CheckAnswersScreen({ onBack, onNext, onEdit, banner, onStartAgai
                   className="border-b border-subtle py-lg sm:grid sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] sm:items-baseline sm:gap-lg"
                 >
                   <dt className="text-small text-muted">{row.label}</dt>
-                  <dd className="mt-xs text-body text-primary sm:mt-0">{row.value || 'Not answered'}</dd>
+                  <dd className="mt-xs text-body text-primary wrap-anywhere sm:mt-0">{row.value || 'Not answered'}</dd>
                 </div>
               ))}
             </dl>

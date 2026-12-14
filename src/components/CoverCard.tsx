@@ -20,12 +20,16 @@ type CoverCardProps = {
 export function CoverCard({ title, facts, ...props }: CoverCardProps) {
   return (
     <ChoiceCard type="checkbox" size="large" label={title} {...props}>
-      <span className="mt-lg block border-t border-default pt-lg">
-        <span className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-lg gap-y-sm text-small">
+      {/*
+        Label and value side by side when the card has room (18rem, so it
+        follows the font size), label above value when it does not.
+      */}
+      <span className="@container mt-lg block border-t border-default pt-lg">
+        <span className="flex flex-col gap-sm text-small">
           {facts.map((fact) => (
-            <span key={fact.label} className="contents">
-              <span className="text-muted">{fact.label}</span>
-              <span className="text-small-strong text-primary">{fact.value}</span>
+            <span key={fact.label} className="block @[18rem]:grid @[18rem]:grid-cols-[9rem_minmax(0,1fr)] @[18rem]:gap-x-lg">
+              <span className="block text-muted">{fact.label}</span>
+              <span className="block text-small-strong text-primary wrap-anywhere">{fact.value}</span>
             </span>
           ))}
         </span>
