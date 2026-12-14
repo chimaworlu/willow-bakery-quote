@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. Everything is in rem (px / 16) so text and spacing follow
+  the browser's font size setting. Never use px here.
+
+  Colour utilities are namespaced by property, so the token names read the
+  same in classes: bg-page, text-primary, border-default.
+*/
+@theme {
+  /* Fonts */
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Background colours: bg-* */
+  --background-color-page: #ffffff;
+  --background-color-subtle: #f8f9f9;
+  --background-color-muted: #f1f3f4;
+  --background-color-brand: #ff5c00;
+  --background-color-brand-hover: #e65200;
+  --background-color-brand-subtle: #fff3eb;
+  --background-color-inverse: #14181b;
+  --background-color-disabled: #f1f3f4;
+  --background-color-success-subtle: #e8f6ee;
+  --background-color-error-subtle: #fdecea;
+  --background-color-warning-subtle: #fff4d6;
+
+  /* Text colours: text-* */
+  --text-color-primary: #14181b;
+  --text-color-secondary: #3d474e;
+  --text-color-muted: #5b666e;
+  --text-color-on-brand: #14181b;
+  --text-color-inverse: #ffffff;
+  --text-color-link: #c2410c;
+  --text-color-success: #17703f;
+  --text-color-error: #b42318;
+  --text-color-warning: #8a4b0a;
+  --text-color-disabled: #7a858c;
+
+  /* Border colours: border-* */
+  --border-color-default: #d5dadd;
+  --border-color-subtle: #e6e9eb;
+  --border-color-input: #7a858c;
+  --border-color-focus: #14181b;
+  --border-color-brand: #ff5c00;
+  --border-color-error: #b42318;
+  --border-color-success: #17703f;
+  --border-color-warning: #8a4b0a;
+
+  /* Spacing: p-md, gap-xl, mt-2xl ... (numeric utilities like p-4 still work) */
+  --spacing-xs: 0.25rem; /* 4 */
+  --spacing-sm: 0.5rem; /* 8 */
+  --spacing-md: 0.75rem; /* 12 */
+  --spacing-lg: 1rem; /* 16 */
+  --spacing-xl: 1.5rem; /* 24 */
+  --spacing-2xl: 2rem; /* 32 */
+  --spacing-3xl: 3rem; /* 48 */
+  --spacing-4xl: 4rem; /* 64 */
+
+  /* Radius: rounded-* */
+  --radius-sm: 0.375rem; /* 6 */
+  --radius-md: 0.625rem; /* 10 */
+  --radius-lg: 1rem; /* 16 */
+  --radius-xl: 1.5rem; /* 24 */
+  --radius-full: 62.4375rem; /* 999 */
+
+  /*
+    Type scale: text-display, text-h1 ... each sets size, line height,
+    weight and tracking together.
+
+    Display, H1 and Price are fluid: phone size at a 390px viewport, desktop
+    size at 1440px, linear in between. Letter spacing is fluid too: the
+    desktop tracking at full size, relaxing to about -0.5% at phone size.
+    The rem part of each clamp keeps them following the browser font size.
+  */
+  --text-display: clamp(2.5rem, 2.1286rem + 1.5238vw, 3.5rem); /* 40 to 56 */
+  --text-display--line-height: clamp(2.75rem, 2.3786rem + 1.5238vw, 3.75rem); /* 44 to 60 */
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: clamp(-0.07rem, 0.0089rem - 0.0876vw, -0.0125rem); /* -0.5% to -2% */
+
+  --text-h1: clamp(1.875rem, 1.6429rem + 0.9524vw, 2.5rem); /* 30 to 40 */
+  --text-h1--line-height: clamp(2.25rem, 2.0179rem + 0.9524vw, 2.875rem); /* 36 to 46 */
+  --text-h1--font-weight: 600;
+  --text-h1--letter-spacing: clamp(-0.0375rem, 0.0011rem - 0.0429vw, -0.0094rem); /* -0.5% to -1.5% */
+
+  --text-h2: 1.75rem; /* 28 */
+  --text-h2--line-height: 2.125rem; /* 34 */
+  --text-h2--font-weight: 600;
+  --text-h2--letter-spacing: -0.01em;
+
+  --text-h3: 1.25rem; /* 20 */
+  --text-h3--line-height: 1.75rem; /* 28 */
+  --text-h3--font-weight: 600;
+  --text-h3--letter-spacing: -0.005em;
+
+  --text-price: clamp(2.5rem, 2.3143rem + 0.7619vw, 3rem); /* 40 to 48 */
+  --text-price--line-height: clamp(2.75rem, 2.5643rem + 0.7619vw, 3.25rem); /* 44 to 52 */
+  --text-price--font-weight: 600;
+  --text-price--letter-spacing: clamp(-0.06rem, 0.0051rem - 0.0724vw, -0.0125rem); /* -0.5% to -2% */
+
+  --text-body-lg: 1.125rem; /* 18 */
+  --text-body-lg--line-height: 1.75rem; /* 28 */
+  --text-body-lg--font-weight: 400;
+
+  --text-body: 1rem; /* 16 */
+  --text-body--line-height: 1.5rem; /* 24 */
+  --text-body--font-weight: 400;
+
+  --text-body-strong: 1rem; /* 16 */
+  --text-body-strong--line-height: 1.5rem; /* 24 */
+  --text-body-strong--font-weight: 500;
+
+  --text-small: 0.875rem; /* 14 */
+  --text-small--line-height: 1.25rem; /* 20 */
+  --text-small--font-weight: 400;
+
+  --text-small-strong: 0.875rem; /* 14 */
+  --text-small-strong--line-height: 1.25rem; /* 20 */
+  --text-small-strong--font-weight: 500;
+
+  --text-caption: 0.8125rem; /* 13 */
+  --text-caption--line-height: 1.125rem; /* 18 */
+  --text-caption--font-weight: 500;
+  --text-caption--letter-spacing: 0.002em;
+
+  --text-button: 1rem; /* 16 */
+  --text-button--line-height: 1.25rem; /* 20 */
+  --text-button--font-weight: 600;
+}
+
+@layer base {
+  html {
+    /* No font-size here: 1rem stays whatever the browser is set to. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-page font-sans text-body text-primary antialiased;
+  }
+
+  /*
+    One focus ring for everything: 2px solid, 2px away from the element.
+    Components that clip (overflow: hidden) must leave room for it.
+  */
+  :focus-visible {
+    outline: 0.125rem solid var(--border-color-focus);
+    outline-offset: 0.125rem;
+  }
+
+  /* Targets of skip links get focus programmatically; no ring needed there. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+}
