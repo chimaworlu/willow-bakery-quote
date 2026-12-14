@@ -7,6 +7,7 @@ import { CoverScreen } from './CoverScreen.tsx';
 import { DetailsScreen } from './DetailsScreen.tsx';
 import { GeneratingScreen } from './GeneratingScreen.tsx';
 import { QuoteScreen } from './QuoteScreen.tsx';
+import { ReviewScreen } from './ReviewScreen.tsx';
 import { UpdatedScreen } from './UpdatedScreen.tsx';
 import { UpdatingScreen } from './UpdatingScreen.tsx';
 import { QuestionnaireScreen } from './QuestionnaireScreen.tsx';
@@ -28,6 +29,7 @@ type StepViewProps = {
   onEditAnswers: () => void;
   onUpdated: (quote: Quote) => void;
   onUpdateFailed: () => void;
+  onContinueToPayment: () => void;
 };
 
 /**
@@ -50,6 +52,7 @@ export function StepView({
   onEditAnswers,
   onUpdated,
   onUpdateFailed,
+  onContinueToPayment,
 }: StepViewProps) {
   const props = { step: getStep(step), onBack, onNext, banner };
   const screen = { onBack, onNext: onNext ?? (() => {}), banner, onStartAgain };
@@ -100,7 +103,14 @@ export function StepView({
       );
     // Act 3: Pay
     case 'review':
-      return <StepPlaceholder {...props} />;
+      return (
+        <ReviewScreen
+          onContinue={onContinueToPayment}
+          onEditAnswers={onEditAnswers}
+          onCheckAnswers={onCheckAnswers}
+          banner={banner}
+        />
+      );
     case 'checkout':
       return <StepPlaceholder {...props} />;
     case 'processing':

@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { IsoDate } from '../data/facts.ts';
 import type { ActivityId, ClaimsId, CoverId } from '../data/options.ts';
 import type { Quote } from '../services/pricing.ts';
-import type { EditDraft, EditResult } from './editAnswers.ts';
+import type { Acceptance, EditDraft, EditResult } from './editAnswers.ts';
 
 /**
  * Everything the person has told us, entered once and reused on every screen.
@@ -71,6 +71,12 @@ export type AnswersContextValue = {
   saveEdit: (draft: EditDraft) => EditResult;
   /** A quote request failed: drop the current quote. */
   quoteFailed: () => void;
+  /** The raw acceptance, for saving. Use `accepted` to know if it counts. */
+  acceptance: Acceptance | null;
+  /** True only when the current quote is the one accepted. */
+  accepted: boolean;
+  /** Tick or untick "I have read and accept this quote" for the current quote. */
+  setAccepted: (accepted: boolean) => void;
 };
 
 export const AnswersContext = createContext<AnswersContextValue | null>(null);

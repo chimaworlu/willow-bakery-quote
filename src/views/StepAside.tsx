@@ -4,6 +4,7 @@ import { Button } from '../components/Button.tsx';
 import { formatDateLong } from '../data/dates.ts';
 import { formatGBP } from '../data/facts.ts';
 import { CLAIMS_SHORT, activityLabel, coverSummary } from '../data/options.ts';
+import { paymentSchedule } from '../data/quoteText.ts';
 import { stepIndex, type StepId } from '../data/steps.ts';
 import { useAnswers } from '../state/answers.ts';
 
@@ -25,7 +26,34 @@ type StepAsideProps = {
 export function StepAside({ step, onEditAnswers }: StepAsideProps) {
   const { answers, quote, previousQuote } = useAnswers();
 
-  if (step === 'quote' || step === 'updated') {
+  if (step === 'review' && quote) {
+    const schedule = paymentSchedule(quote.monthlyPrice);
+    const rows = [
+      { label: 'Cover', value: coverSummary(quote.cover.covers) },
+      { label: 'Employees', value: String(quote.employees) },
+      { label: 'Due today', value: formatGBP(schedule.dueToday) },
+      { label: 'Then', value: `${schedule.remaining} monthly payments of ${formatGBP(schedule.monthly)}` },
+      { label: 'Total', value: formatGBP(schedule.total) },
+      { label: 'Extra fees', value: schedule.extraFees === 0 ? 'None' : formatGBP(schedule.extraFees) },
+    ];
+    return (
+      <SummaryCard
+        title="Your quote"
+        lead={
+          <div className="mt-lg">
+            <p className="text-caption text-secondary uppercase">Monthly price</p>
+            <p className="mt-xs flex flex-wrap items-baseline gap-x-sm">
+              <span className="text-price text-primary">{formatGBP(quote.monthlyPrice)}</span>
+              <span className="text-body-lg text-secondary">a month</span>
+            </p>
+          </div>
+        }
+        rows={rows}
+      />
+    );
+  }
+
+  if (step === 'quote' || step === 'updated' || step === 'review') {
     // P6: the new count is saved but not yet priced.
     const unpriced =
       !quote && previousQuote !== null && answers.employees !== null && answers.employees !== previousQuote.employees;

@@ -63,8 +63,8 @@ describe('next unfinished step', () => {
 describe('draft storage', () => {
   it('saves and loads answers and the step', () => {
     const storage = memoryStorage();
-    expect(saveDraft({ step: 'questionnaire', answers: complete, quote: null, previousQuote: null }, storage)).toBe(true);
-    expect(loadDraft(storage)).toEqual({ step: 'questionnaire', answers: complete, quote: null, previousQuote: null });
+    expect(saveDraft({ step: 'questionnaire', answers: complete, quote: null, previousQuote: null, acceptance: null }, storage)).toBe(true);
+    expect(loadDraft(storage)).toEqual({ step: 'questionnaire', answers: complete, quote: null, previousQuote: null, acceptance: null });
   });
 
   it('gives null when nothing is saved', () => {
@@ -96,17 +96,17 @@ describe('draft storage', () => {
 
   it('never throws when storage is blocked', () => {
     expect(loadDraft(blocked)).toBeNull();
-    expect(saveDraft({ step: 'activity', answers: complete, quote: null, previousQuote: null }, blocked)).toBe(false);
+    expect(saveDraft({ step: 'activity', answers: complete, quote: null, previousQuote: null, acceptance: null }, blocked)).toBe(false);
     expect(() => clearDraft(blocked)).not.toThrow();
     expect(resetDraft(blocked).step).toBe('activity');
   });
 
   it('resetDraft clears storage and returns empty answers at step 1', () => {
     const storage = memoryStorage();
-    saveDraft({ step: 'check', answers: complete, quote: null, previousQuote: null }, storage);
+    saveDraft({ step: 'check', answers: complete, quote: null, previousQuote: null, acceptance: null }, storage);
     const fresh = resetDraft(storage);
     expect(storage.data[STORAGE_KEY]).toBeUndefined();
-    expect(fresh).toEqual({ step: 'activity', answers: EMPTY_ANSWERS, quote: null, previousQuote: null });
+    expect(fresh).toEqual({ step: 'activity', answers: EMPTY_ANSWERS, quote: null, previousQuote: null, acceptance: null });
     expect(hasAnyAnswers(fresh.answers)).toBe(false);
     expect(hasAnyAnswers(complete)).toBe(true);
   });
@@ -141,13 +141,13 @@ describe('resume with a quote', () => {
 
   it('saves and loads the quote with the draft', () => {
     const storage = memoryStorage();
-    saveDraft({ step: 'quote', answers: complete, quote, previousQuote: null }, storage);
-    expect(loadDraft(storage)).toEqual({ step: 'quote', answers: complete, quote, previousQuote: null });
+    saveDraft({ step: 'quote', answers: complete, quote, previousQuote: null, acceptance: null }, storage);
+    expect(loadDraft(storage)).toEqual({ step: 'quote', answers: complete, quote, previousQuote: null, acceptance: null });
   });
 
   it('a request that was still loading was never saved, so it counts as not made', () => {
     const storage = memoryStorage();
-    saveDraft({ step: 'generating', answers: complete, quote: null, previousQuote: null }, storage);
+    saveDraft({ step: 'generating', answers: complete, quote: null, previousQuote: null, acceptance: null }, storage);
     const draft = loadDraft(storage)!;
     expect(resumeStep(draft.answers, draft.quote)).toBe('check');
   });

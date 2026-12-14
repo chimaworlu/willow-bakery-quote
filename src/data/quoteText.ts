@@ -1,5 +1,5 @@
 import type { Quote } from '../services/pricing.ts';
-import { formatGBP } from './facts.ts';
+import { facts, formatGBP } from './facts.ts';
 
 /**
  * Words built from real quotes, never hardcoded numbers: the cover in plain
@@ -80,4 +80,30 @@ export function outOfDateText(previous: Quote, employeesNow: number | null): str
     return `This price is for ${employeesText(previous.employees)}. You now have ${employeesNow}.`;
   }
   return 'This price is for your answers before your last change.';
+}
+
+export type PaymentSchedule = {
+  /** How many monthly payments (facts.ts): 12. */
+  instalments: number;
+  monthly: number;
+  /** instalments x monthly, to the penny. */
+  total: number;
+  /** The first payment, taken at checkout. */
+  dueToday: number;
+  /** Payments after the first: 11. */
+  remaining: number;
+  extraFees: number;
+};
+
+/** Equal monthly payments of the quote's price, the first due at checkout (screen 11). */
+export function paymentSchedule(monthly: number): PaymentSchedule {
+  const { instalments, extraFees } = facts.payment;
+  return {
+    instalments,
+    monthly,
+    total: Math.round(instalments * monthly * 100) / 100,
+    dueToday: monthly,
+    remaining: instalments - 1,
+    extraFees,
+  };
 }

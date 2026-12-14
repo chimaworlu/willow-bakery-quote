@@ -7,13 +7,15 @@ type SummaryCardProps = {
   children?: ReactNode;
   /** Shown at the right of the title, e.g. an "Edit answers" button (design 7). */
   action?: ReactNode;
+  /** Shown between the title and the rows, e.g. the monthly price (design 11). */
+  lead?: ReactNode;
 };
 
 /**
  * Side panel card ("What to expect", "Your quote so far").
  * Rows sit side by side from `sm`, label above value on phone.
  */
-export function SummaryCard({ title, rows, children, action }: SummaryCardProps) {
+export function SummaryCard({ title, rows, children, action, lead }: SummaryCardProps) {
   const titleId = useId();
   const heading = (
     <h2 id={titleId} className="text-h3 text-primary">
@@ -30,6 +32,7 @@ export function SummaryCard({ title, rows, children, action }: SummaryCardProps)
       ) : (
         heading
       )}
+      {lead}
       {rows && rows.length > 0 && (
         <dl className="mt-lg">
           {rows.map((row) => (

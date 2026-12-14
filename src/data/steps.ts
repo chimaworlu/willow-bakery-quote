@@ -87,6 +87,7 @@ const ACT_2_PROGRESS: Partial<Record<StepId, { current: number; name: string }>>
   quote: { current: 1, name: 'Your quote' },
   updating: { current: 1, name: 'Updating your price' },
   updated: { current: 1, name: 'Your updated quote' },
+  review: { current: 2, name: 'Review and accept' },
 };
 const ACT_2_PARTS = 4;
 

@@ -38,3 +38,14 @@ export function formatDateLong(iso: IsoDate): string {
   const [year, month, day] = iso.split('-').map(Number);
   return `${day} ${MONTHS[month - 1][0].toUpperCase()}${MONTHS[month - 1].slice(1)} ${year}`;
 }
+
+/**
+ * The last day of a year of cover: one year after the start, less one day.
+ * 7 December 2026 gives 6 December 2027; 29 February 2028 gives 28 February 2029.
+ */
+export function coverEndDate(start: IsoDate): IsoDate {
+  const [year, month, day] = start.split('-').map(Number);
+  // Date.UTC rolls 29 February into 1 March in a non-leap year; the day before is then 28 February.
+  const end = new Date(Date.UTC(year + 1, month - 1, day) - 24 * 60 * 60 * 1000);
+  return `${end.getUTCFullYear()}-${String(end.getUTCMonth() + 1).padStart(2, '0')}-${String(end.getUTCDate()).padStart(2, '0')}` as IsoDate;
+}

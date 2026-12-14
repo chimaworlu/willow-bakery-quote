@@ -43,7 +43,16 @@ export type PriceState = {
   quote: Quote | null;
   /** The quote before the last edit, kept so the updated price can be shown beside it. */
   previousQuote: Quote | null;
+  /** "I have read and accept this quote" (screen 11). Counts only for the quote with this id. */
+  acceptance: Acceptance | null;
 };
+
+export type Acceptance = { quoteId: string };
+
+/** Acceptance counts only for the very quote that was accepted: a new quote never inherits it. */
+export function isAccepted(acceptance: Acceptance | null, quote: Quote | null): boolean {
+  return acceptance !== null && quote !== null && acceptance.quoteId === quote.id;
+}
 
 export type EditResult =
   | { kind: 'invalid'; errors: QuestionsErrors }
@@ -53,8 +62,10 @@ export type EditResult =
 /**
  * Saving the edit panel. Invalid: nothing changes (the panel keeps what was
  * typed). No real change (e.g. "180000" for "£180,000"): nothing changes.
- * A real change: new answers, the current quote becomes previousQuote, and
- * there is no current quote until it is worked out again.
+ * A real change: new answers, the current quote becomes previousQuote,
+ * there is no current quote until it is worked out again, and any
+ * acceptance is cleared (the new quote must be accepted again). No change
+ * keeps the acceptance.
  */
 export function saveEdit(state: PriceState, draft: EditDraft): EditResult {
   const errors = validateEditDraft(draft);
@@ -63,11 +74,11 @@ export function saveEdit(state: PriceState, draft: EditDraft): EditResult {
   if (quoteKey(answers) === quoteKey(state.answers)) return { kind: 'unchanged' };
   return {
     kind: 'changed',
-    state: { answers, quote: null, previousQuote: state.quote ?? state.previousQuote },
+    state: { answers, quote: null, previousQuote: state.quote ?? state.previousQuote, acceptance: null },
   };
 }
 
 /** A failed quote request leaves no price behind, in the store or the saved draft. */
 export function quoteFailed(state: PriceState): PriceState {
-  return { ...state, quote: null };
+  return { ...state, quote: null, acceptance: null };
 }

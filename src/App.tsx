@@ -32,6 +32,7 @@ type Notice = { kind: 'welcome' | 'saved' | 'save-failed'; step: StepId } | null
 function resumeWhere(step: StepId): string {
   if (step === 'quote') return 'your quote';
   if (step === 'updated') return 'your updated quote';
+  if (step === 'review') return 'reviewing your quote';
   return `step ${progressFor(step)?.current ?? 5}`;
 }
 
@@ -46,16 +47,18 @@ export default function App() {
   });
 
   return (
-    <AnswersProvider initial={draft?.answers} initialQuote={draft?.quote} initialPreviousQuote={draft?.previousQuote}>
+    <AnswersProvider initial={draft?.answers} initialQuote={draft?.quote} initialPreviousQuote={draft?.previousQuote}
+      initialAcceptance={draft?.acceptance}
+    >
       <Journey resumed={draft !== null} />
     </AnswersProvider>
   );
 }
 
 function Journey({ resumed }: { resumed: boolean }) {
-  const { answers, replace, quote, setQuote, previousQuote, quoteFailed } = useAnswers();
+  const { answers, replace, quote, setQuote, previousQuote, quoteFailed, acceptance } = useAnswers();
   const mainRef = useRef<HTMLElement>(null);
-  const [initialStep] = useState<StepId>(() => (resumed ? resumeStep(answers, quote, previousQuote) : FIRST_STEP));
+  const [initialStep] = useState<StepId>(() => (resumed ? resumeStep(answers, quote, previousQuote, acceptance) : FIRST_STEP));
   const { step, goTo, goBack } = useStepEngine(mainRef, initialStep);
 
   // The edit panel is not a step: it opens over the step it was opened on, and
@@ -71,13 +74,13 @@ function Journey({ resumed }: { resumed: boolean }) {
 
   // Save after every change of answers, quote or step (nothing to save until something is answered).
   useEffect(() => {
-    if (hasAnyAnswers(answers)) saveDraft({ step, answers, quote, previousQuote });
-  }, [answers, quote, previousQuote, step]);
+    if (hasAnyAnswers(answers)) saveDraft({ step, answers, quote, previousQuote, acceptance });
+  }, [answers, quote, previousQuote, acceptance, step]);
 
   const onSave = useCallback(() => {
     // Saves as is, unfinished or invalid fields included: no validation here.
-    setNotice({ kind: saveDraft({ step, answers, quote, previousQuote }) ? 'saved' : 'save-failed', step });
-  }, [step, answers, quote, previousQuote]);
+    setNotice({ kind: saveDraft({ step, answers, quote, previousQuote, acceptance }) ? 'saved' : 'save-failed', step });
+  }, [step, answers, quote, previousQuote, acceptance]);
 
   const startOver = useCallback(() => {
     const fresh = resetDraft();
@@ -146,7 +149,7 @@ function Journey({ resumed }: { resumed: boolean }) {
     ) : shown === 'saved' ? (
       <Alert variant="success" title="Your answers are saved">
         You can close this page any time. We will bring you back to{' '}
-        {resumeWhere(resumeStep(answers, quote, previousQuote))} in this browser.
+        {resumeWhere(resumeStep(answers, quote, previousQuote, acceptance))} in this browser.
       </Alert>
     ) : shown === 'save-failed' ? (
       <Alert variant="warning" title="We could not save your answers">
@@ -179,6 +182,7 @@ function Journey({ resumed }: { resumed: boolean }) {
             onEditAnswers={() => setEditOpenOn(step)}
             onUpdated={onUpdated}
             onUpdateFailed={onUpdateFailed}
+            onContinueToPayment={() => goTo('checkout')}
           />
         </div>
       </PageLayout>

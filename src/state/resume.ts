@@ -2,6 +2,7 @@ import type { StepId } from '../data/steps.ts';
 import { validateActivity, validateCovers, validateDetails, validateQuestions } from '../data/validation.ts';
 import { quoteKey, type Quote } from '../services/pricing.ts';
 import type { Answers } from './answers.ts';
+import { isAccepted, type Acceptance } from './editAnswers.ts';
 
 /**
  * Where to bring someone back to: the first of steps 1 to 5 whose required
@@ -17,6 +18,7 @@ export function nextUnfinishedStep(answers: Answers): StepId {
 
 /**
  * Where a saved draft reopens, when all answers are complete:
+ * - a quote for these answers that was accepted: step 11, review and accept;
  * - a quote for these answers and one from before an edit: step 10, the updated quote;
  * - a quote for these answers only: step 7, your quote;
  * - no quote but one from before an edit: step 7 in its "price out of date"
@@ -25,9 +27,17 @@ export function nextUnfinishedStep(answers: Answers): StepId {
  * Otherwise the next unfinished step. A request still running when the
  * page closed was never saved, so it counts as not made.
  */
-export function resumeStep(answers: Answers, quote: Quote | null, previousQuote: Quote | null = null): StepId {
+export function resumeStep(
+  answers: Answers,
+  quote: Quote | null,
+  previousQuote: Quote | null = null,
+  acceptance: Acceptance | null = null,
+): StepId {
   const step = nextUnfinishedStep(answers);
   if (step !== 'check') return step;
-  if (quote && quote.key === quoteKey(answers)) return previousQuote ? 'updated' : 'quote';
+  if (quote && quote.key === quoteKey(answers)) {
+    if (isAccepted(acceptance, quote)) return 'review';
+    return previousQuote ? 'updated' : 'quote';
+  }
   return previousQuote ? 'quote' : 'check';
 }

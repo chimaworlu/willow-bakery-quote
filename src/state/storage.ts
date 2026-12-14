@@ -5,11 +5,25 @@ import { FIRST_STEP, isStepId, type StepId } from '../data/steps.ts';
 import { parseWholeNumber, parseWholePounds } from '../data/validation.ts';
 import { quoteKey, type Quote } from '../services/pricing.ts';
 import { EMPTY_ANSWERS, type Answers } from './answers.ts';
+import type { Acceptance } from './editAnswers.ts';
 
 /** Bump the version in the key if the saved shape ever changes. */
 export const STORAGE_KEY = 'willow-quote-v1';
 
-export type Draft = { step: StepId; answers: Answers; quote: Quote | null; previousQuote: Quote | null };
+export type Draft = {
+  step: StepId;
+  answers: Answers;
+  quote: Quote | null;
+  previousQuote: Quote | null;
+  acceptance: Acceptance | null;
+};
+
+/** A saved acceptance only if it names the saved quote; anything else (tampered, stale) is dropped. */
+export function sanitizeAcceptance(raw: unknown, quote: Quote | null): Acceptance | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const { quoteId } = raw as Record<string, unknown>;
+  return typeof quoteId === 'string' && quote !== null && quoteId === quote.id ? { quoteId } : null;
+}
 
 /** The bits of Storage we use, so tests can pass a fake. */
 export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -96,15 +110,17 @@ export function loadDraft(storage: DraftStorage | null = browserStorage()): Draf
     if (!stored) return null;
     const parsed: unknown = JSON.parse(stored);
     if (!parsed || typeof parsed !== 'object' || !('answers' in parsed)) return null;
-    const { step, answers, quote, previousQuote } = parsed as Record<string, unknown>;
+    const { step, answers, quote, previousQuote, acceptance } = parsed as Record<string, unknown>;
     if (!answers || typeof answers !== 'object') return null;
     const clean = sanitizeAnswers(answers);
+    const cleanQuote = sanitizeQuote(quote, clean);
     return {
       step: isStepId(step) ? step : FIRST_STEP,
       answers: clean,
-      quote: sanitizeQuote(quote, clean),
+      quote: cleanQuote,
       // Priced for the answers before an edit, so it is not checked against today's answers.
       previousQuote: sanitizeQuote(previousQuote, null),
+      acceptance: sanitizeAcceptance(acceptance, cleanQuote),
     };
   } catch {
     return null;
@@ -137,5 +153,5 @@ export function clearDraft(storage: DraftStorage | null = browserStorage()): voi
  */
 export function resetDraft(storage: DraftStorage | null = browserStorage()): Draft {
   clearDraft(storage);
-  return { step: FIRST_STEP, answers: { ...EMPTY_ANSWERS, covers: [] }, quote: null, previousQuote: null };
+  return { step: FIRST_STEP, answers: { ...EMPTY_ANSWERS, covers: [] }, quote: null, previousQuote: null, acceptance: null };
 }

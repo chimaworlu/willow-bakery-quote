@@ -1,13 +1,21 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { quoteKey, type Quote } from '../services/pricing.ts';
 import { AnswersContext, EMPTY_ANSWERS, type Answers } from './answers.ts';
-import { quoteFailed as failed, saveEdit as save, type EditDraft, type PriceState } from './editAnswers.ts';
+import {
+  isAccepted,
+  quoteFailed as failed,
+  saveEdit as save,
+  type Acceptance,
+  type EditDraft,
+  type PriceState,
+} from './editAnswers.ts';
 
 type AnswersProviderProps = {
   /** Answers to start with, e.g. from a saved draft. Empty by default. */
   initial?: Answers;
   initialQuote?: Quote | null;
   initialPreviousQuote?: Quote | null;
+  initialAcceptance?: Acceptance | null;
   children: ReactNode;
 };
 
@@ -16,12 +24,14 @@ export function AnswersProvider({
   initial = EMPTY_ANSWERS,
   initialQuote = null,
   initialPreviousQuote = null,
+  initialAcceptance = null,
   children,
 }: AnswersProviderProps) {
   const [state, setState] = useState<PriceState>({
     answers: initial,
     quote: initialQuote,
     previousQuote: initialPreviousQuote,
+    acceptance: initialAcceptance,
   });
   const update = useCallback(
     (patch: Partial<Answers>) => setState((current) => ({ ...current, answers: { ...current.answers, ...patch } })),
@@ -30,6 +40,14 @@ export function AnswersProvider({
   const replace = useCallback((answers: Answers) => setState((current) => ({ ...current, answers })), []);
   const setQuote = useCallback((quote: Quote | null) => setState((current) => ({ ...current, quote })), []);
   const quoteFailed = useCallback(() => setState(failed), []);
+  const setAccepted = useCallback(
+    (accepted: boolean) =>
+      setState((current) => ({
+        ...current,
+        acceptance: accepted && current.quote ? { quoteId: current.quote.id } : null,
+      })),
+    [],
+  );
   // Answers at once (the panel needs the result to stay open, close, or move on).
   const saveEdit = useCallback(
     (draft: EditDraft) => {
@@ -52,8 +70,22 @@ export function AnswersProvider({
       previousQuote: state.previousQuote,
       saveEdit,
       quoteFailed,
+      acceptance: state.acceptance,
+      accepted: isAccepted(state.acceptance, quote),
+      setAccepted,
     }),
-    [state.answers, state.previousQuote, quote, update, replace, setQuote, saveEdit, quoteFailed],
+    [
+      state.answers,
+      state.previousQuote,
+      state.acceptance,
+      quote,
+      update,
+      replace,
+      setQuote,
+      saveEdit,
+      quoteFailed,
+      setAccepted,
+    ],
   );
   return <AnswersContext.Provider value={value}>{children}</AnswersContext.Provider>;
 }

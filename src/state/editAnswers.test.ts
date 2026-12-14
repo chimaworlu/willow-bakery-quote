@@ -38,7 +38,7 @@ const quote: Quote = {
   createdAt: '2026-12-07T10:00:00.000Z',
 };
 
-const state: PriceState = { answers, quote, previousQuote: null };
+const state: PriceState = { answers, quote, previousQuote: null, acceptance: null };
 
 function memoryStorage(): DraftStorage {
   const data: Record<string, string> = {};
@@ -95,13 +95,13 @@ describe('edit panel', () => {
 
 describe('quote failure', () => {
   it('clears the quote, also from the saved draft, and keeps the previous quote', () => {
-    const before: PriceState = { answers, quote, previousQuote: quote };
+    const before: PriceState = { answers, quote, previousQuote: quote, acceptance: null };
     const after = quoteFailed(before);
     expect(after.quote).toBeNull();
     expect(after.previousQuote).toBe(quote);
 
     const storage = memoryStorage();
-    saveDraft({ step: 'generating', answers, quote: before.quote, previousQuote: null }, storage);
+    saveDraft({ step: 'generating', answers, quote: before.quote, previousQuote: null, acceptance: null }, storage);
     expect(loadDraft(storage)?.quote).not.toBeNull();
     saveDraft({ step: 'generating', ...after }, storage);
     expect(loadDraft(storage)?.quote).toBeNull();
