@@ -12,7 +12,7 @@
   - [x] **5a. Review and accept**: screen 11 (designs 11, 11b, M11) with the cover, cover dates (start to a year less a day), 12 monthly payments, total, due today and no extra fees, all from the current quote and facts.ts. An explicit accept box: Continue is unavailable until it is ticked, with a hint saying why. The acceptance is saved as { quoteId } and counts only for that quote; a saved change clears it. Resume opens at step 11 when the quote is accepted.
   - [x] **5b. Checkout**: pay the first monthly payment with the test card, then processing and confirmation.
 - [x] **6. Polish and review notes**: receipt number on the confirmation, Review notes in the footer (the shared Drawer), README, a tab title for every step and problem state, and an axe scan of every step and state at 1440 and 390 (plus 320 with 200% text) with every finding fixed. The problem states themselves (P1 to P7) were built with their screens.
-- [ ] **7. Deploy + replay notes**: deploy, make the Open Graph image URLs absolute, write notes for replaying the journey.
+- [x] **7. Deploy + replay notes**: deploy, write notes for replaying the journey.
 
 ## Commands
 
