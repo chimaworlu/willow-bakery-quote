@@ -36,11 +36,11 @@ async function settle<T>(promise: Promise<T>) {
 }
 
 describe('pricing', () => {
-  it('prices 2, 3 and 4 employees from facts.ts and rejects any other count', async () => {
-    expect([2, 3, 4].map(monthlyPriceFor)).toEqual([65, 73.5, 82]);
-    expect([0, 1, 5, null].map(monthlyPriceFor)).toEqual([null, null, null, null]);
+  it('prices 2 and 4 employees from facts.ts and rejects any other count', async () => {
+    expect([2, 4].map(monthlyPriceFor)).toEqual([65, 82]);
+    expect([0, 1, 3, 5, null].map(monthlyPriceFor)).toEqual([null, null, null, null, null]);
 
-    for (const [employees, price] of [[2, 65], [3, 73.5], [4, 82]]) {
+    for (const [employees, price] of [[2, 65], [4, 82]]) {
       const result = await settle(requestQuote(answers(employees)));
       expect(result.ok && result.value.monthlyPrice).toBe(price);
     }
@@ -86,14 +86,14 @@ describe('pricing', () => {
   });
 
   it('"Fail the next quote" still fails when a quote for the same answers is already stored', async () => {
-    const first = await settle(requestQuote(answers(3)));
+    const first = await settle(requestQuote(answers(4)));
     expect(first.ok).toBe(true);
     expect(quotesCreated()).toBe(1);
 
     // Back to Check answers, switch on, submit the same answers again.
     demoFailure.set(true);
     let settled = false;
-    const failing = requestQuote(answers(3));
+    const failing = requestQuote(answers(4));
     void failing.then(
       () => (settled = true),
       () => (settled = true),
@@ -102,13 +102,13 @@ describe('pricing', () => {
     await vi.advanceTimersByTimeAsync(QUOTE_DELAY_MS - 100);
     expect(settled).toBe(false);
     // Repeated clicks while it is failing share the same request.
-    expect(requestQuote(answers(3))).toBe(failing);
+    expect(requestQuote(answers(4))).toBe(failing);
     const failed = await settle(failing);
     expect(failed.ok).toBe(false);
     expect(demoFailure.get()).toBe(false);
 
     // Try again, clicked many times: exactly one new quote, not the old one.
-    const retries = [requestQuote(answers(3)), requestQuote(answers(3)), requestQuote(answers(3))];
+    const retries = [requestQuote(answers(4)), requestQuote(answers(4)), requestQuote(answers(4))];
     const results = await Promise.all(retries.map(settle));
     expect(results.every((r) => r.ok)).toBe(true);
     const ids = new Set(results.map((r) => (r.ok ? r.value.id : '')));
@@ -117,7 +117,7 @@ describe('pricing', () => {
     expect(quotesCreated()).toBe(2);
 
     // And that new quote is now the stored one.
-    const stored = await requestQuote(answers(3));
+    const stored = await requestQuote(answers(4));
     expect(ids.has(stored.id)).toBe(true);
     expect(quotesCreated()).toBe(2);
   });

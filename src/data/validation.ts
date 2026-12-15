@@ -1,14 +1,10 @@
 import { formatDateLong, parseDateInput } from './dates.ts';
-import { facts, type IsoDate } from './facts.ts';
+import { PRICED_EMPLOYEES, facts, hasOnlinePrice, type IsoDate } from './facts.ts';
 import type { Answers } from '../state/answers.ts';
 
 /** Latest allowed "Trading since" year: the year of facts.today, never the real clock. */
 export const LATEST_TRADING_YEAR = Number(facts.today.slice(0, 4));
 export const EARLIEST_TRADING_YEAR = 1900;
-
-/** Employee numbers we can price (the prices in facts.ts are for 2 and 4). */
-export const MIN_EMPLOYEES = 2;
-export const MAX_EMPLOYEES = 4;
 
 /** Error messages. FieldError adds a visually hidden "Error: " before each. */
 export const MESSAGES = {
@@ -25,7 +21,6 @@ export const MESSAGES = {
   annualTurnoverFormat: 'Enter an amount in whole pounds, like £180,000',
   annualTurnoverZero: 'Enter an amount more than £0',
   employeesFormat: 'Enter a whole number, like 4',
-  employeesRange: `We can only price ${MIN_EMPLOYEES} to ${MAX_EMPLOYEES} employees`,
   previousClaims: 'Choose whether you have made a claim before',
   coverStartMissing: 'Enter the date you want cover to start',
   coverStartFormat: 'Enter a real date, like 7 December 2026',
@@ -100,10 +95,21 @@ export function validateTurnover(text: string): string | null {
   return null;
 }
 
+/**
+ * A whole number the brief has no price for: "We can't give an online price
+ * for 3 employees. Online prices are available for 2 or 4 employees. Enter 2 or 4."
+ */
+export function employeesNoPriceMessage(count: number): string {
+  const priced = PRICED_EMPLOYEES.join(' or ');
+  const people = count === 1 ? '1 employee' : `${count} employees`;
+  return `We can't give an online price for ${people}. Online prices are available for ${priced} employees. Enter ${priced}.`;
+}
+
+/** Screen 4 and the edit panel: a whole number, and one with an online price (2 or 4). */
 export function validateEmployees(text: string): string | null {
   const count = parseWholeNumber(text);
   if (count === null) return MESSAGES.employeesFormat;
-  if (count < MIN_EMPLOYEES || count > MAX_EMPLOYEES) return MESSAGES.employeesRange;
+  if (!hasOnlinePrice(count)) return employeesNoPriceMessage(count);
   return null;
 }
 

@@ -6,8 +6,9 @@ import { Progress } from '../components/Progress.tsx';
 import { formatDateLong } from '../data/dates.ts';
 import { facts, formatGBP } from '../data/facts.ts';
 import { activityLabel, coverSummary } from '../data/options.ts';
-import { progressFor, type EditSection } from '../data/steps.ts';
+import { progressFor, type EditSection, type StepId } from '../data/steps.ts';
 import { useAnswers, type Answers } from '../state/answers.ts';
+import { nextUnfinishedStep } from '../state/resume.ts';
 import type { ScreenProps } from './screen.ts';
 
 type Row = { label: string; value: string };
@@ -71,12 +72,27 @@ type CheckAnswersScreenProps = ScreenProps & {
   onEdit: (section: EditSection) => void;
 };
 
+/** The Check answers section an unfinished step (1 to 4) belongs to. */
+function sectionFor(step: StepId): EditSection {
+  if (step === 'cover') return 'cover';
+  if (step === 'questionnaire') return 'questions';
+  return 'business';
+}
+
 /** Screen 5 (design 5). */
 export function CheckAnswersScreen({ onBack, onNext, onEdit, banner, onStartAgain }: CheckAnswersScreenProps) {
   const { answers } = useAnswers();
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
+    // Answers change as they are typed, so browser Forward can bring an
+    // unfinished or unpriceable answer (3 employees) here. Send it back to
+    // its section instead of asking for a quote that cannot exist.
+    const unfinished = nextUnfinishedStep(answers);
+    if (unfinished !== 'check') {
+      onEdit(sectionFor(unfinished));
+      return;
+    }
     onNext();
   }
 

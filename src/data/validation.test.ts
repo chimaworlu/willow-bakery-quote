@@ -70,12 +70,15 @@ describe('validators', () => {
 });
 
 describe('screen 4 validators', () => {
-  it('employees: a whole number from 2 to 4', () => {
+  it('employees: 2 or 4, the two counts with an online price', () => {
     const cases: [string, string | null][] = [
-      ['1', 'We can only price 2 to 4 employees'],
       ['2', null],
       ['4', null],
-      ['5', 'We can only price 2 to 4 employees'],
+      [' 4 ', null],
+      ['1', "We can't give an online price for 1 employee. Online prices are available for 2 or 4 employees. Enter 2 or 4."],
+      ['3', "We can't give an online price for 3 employees. Online prices are available for 2 or 4 employees. Enter 2 or 4."],
+      ['5', "We can't give an online price for 5 employees. Online prices are available for 2 or 4 employees. Enter 2 or 4."],
+      ['0', "We can't give an online price for 0 employees. Online prices are available for 2 or 4 employees. Enter 2 or 4."],
       ['2.5', 'Enter a whole number, like 4'],
       ['-1', 'Enter a whole number, like 4'],
       ['', 'Enter a whole number, like 4'],

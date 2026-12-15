@@ -63,19 +63,19 @@ Each switch fails once and turns itself off, then Try again works.
 
 ### Assumptions
 
-The brief gives prices for 2 and 4 employees only, so 3 employees is priced at £73.50 (our midpoint). Answers are saved in this browser only, with no sign-in.
+The brief gives prices for 2 and 4 employees only, so the app quotes only those two. Any other number shows a message with the next step. Answers are saved in this browser only, with no sign-in.
 
 ### What I noticed
 
 - The mistake is the main moment. The customer enters 2 employees, then corrects it to 4, so the price changes after they already trusted it. I spent the most care on that moment, with both prices side by side and a plain reason.
 - Failures matter as much as the happy path. Every wait and every failure keeps the customer's answers and says what happens next.
-- The brief gives prices for 2 and 4 employees only, so I assumed £73.50 for 3 and said so.
+- The brief gives prices for 2 and 4 employees only, so the app quotes only those. For any other headcount it says no online price is available and tells the customer to enter 2 or 4.
 
 ### What I would improve next
 
 - Show the new price inside the edit panel as the customer types, so they never leave the panel. This needs a pricing service that answers instantly.
 - Let a customer resume on another device with an emailed link. Saving is in this browser only today.
-- Replace the simulated rating and payment with real services, and confirm the real price for 3 employees (we assumed £73.50, the midpoint of the two prices in the brief).
+- Replace the simulated rating and payment with real services, and add a way to quote other headcounts, such as a manual quote request.
 
 ## Design decisions
 

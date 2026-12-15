@@ -67,22 +67,12 @@ describe('updated price', () => {
     );
   });
 
-  it('2 to 3 employees: £73.50, £8.50 more', async () => {
-    const before = await quoteFor(2);
-    const after = await quoteFor(3, 'update');
-    expect(formatGBP(after.monthlyPrice)).toBe('£73.50');
-    const change = priceChange(before, after);
-    expect(formatGBP(change.difference)).toBe('£8.50');
-    expect(change.explanation).toBe(
-      'It is £8.50 a month more because you now have 3 employees, not 2. Your cover has not changed.',
-    );
-  });
-
   it('a lower or unchanged price says so', async () => {
     const four = await quoteFor(4);
-    const three = await quoteFor(3, 'update');
-    expect(priceChange(four, three).explanation).toBe(
-      'It is £8.50 a month less because you now have 3 employees, not 4. Your cover has not changed.',
+    const two = await quoteFor(2, 'update');
+    expect(formatGBP(priceChange(four, two).difference)).toBe('£17');
+    expect(priceChange(four, two).explanation).toBe(
+      'It is £17 a month less because you now have 2 employees, not 4. Your cover has not changed.',
     );
     const sameAgain: Quote = { ...four, id: 'OTHER', cover: { ...four.cover, start: '2027-01-01' } };
     const same = priceChange(four, sameAgain);
@@ -159,6 +149,6 @@ describe('resume after an edit', () => {
     expect(resumeStep(answers(4), null, before)).toBe('quote');
     expect(resumeStep(answers(4), null, null)).toBe('check');
     // A quote for other answers counts as none.
-    expect(resumeStep(answers(3), before, before)).toBe('quote');
+    expect(resumeStep(answers(4), before, before)).toBe('quote');
   });
 });
