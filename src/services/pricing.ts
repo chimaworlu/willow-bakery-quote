@@ -1,4 +1,4 @@
-import { facts, type EmployeeCount, type IsoDate } from '../data/facts.ts';
+import { facts, hasOnlinePrice, type EmployeeCount, type IsoDate } from '../data/facts.ts';
 import type { CoverId } from '../data/options.ts';
 import type { Answers } from '../state/answers.ts';
 import { createSwitch, type DemoSwitch } from './demoSwitch.ts';
@@ -33,6 +33,19 @@ export class QuoteError extends Error {
   }
 }
 
+/**
+ * No online price exists for this headcount (only 2 and 4 are priced). Not a
+ * service failure: it is never caused or used up by the demo switches.
+ */
+export class QuoteUnavailableError extends Error {
+  readonly employees: number | null;
+  constructor(employees: number | null) {
+    super(`No online price is available for ${employees ?? 'no'} employees.`);
+    this.name = 'QuoteUnavailableError';
+    this.employees = employees;
+  }
+}
+
 export const QUOTE_DELAY_MS = 2500;
 
 /**
@@ -56,11 +69,9 @@ export function quoteKey(answers: Answers): string {
   ]);
 }
 
-/** Monthly price for a number of employees, or null when we cannot price it. */
+/** Monthly price for a number of employees, or null when there is no online price. */
 export function monthlyPriceFor(employees: number | null): number | null {
-  return employees !== null && employees in facts.monthlyPrice
-    ? facts.monthlyPrice[employees as EmployeeCount]
-    : null;
+  return hasOnlinePrice(employees) ? facts.monthlyPrice[employees] : null;
 }
 
 // --- Demo switches: fail the next request of one kind (once) -----------------
@@ -121,6 +132,9 @@ export function requestQuote(
   purpose: QuotePurpose = 'quote',
   delayMs = QUOTE_DELAY_MS,
 ): Promise<Quote> {
+  // Only 2 and 4 employees have a price: anything else is refused at once,
+  // before the demo switches are looked at, so it never uses one up.
+  if (!hasOnlinePrice(answers.employees)) return Promise.reject(new QuoteUnavailableError(answers.employees));
   const key = quoteKey(answers);
   // Repeated clicks share the request already running, failing or not.
   const pending = inFlight.get(key);
@@ -156,16 +170,14 @@ async function failOnce(key: string, delayMs: number, failSwitch: DemoSwitch): P
 
 async function makeQuote(answers: Answers, key: string, delayMs: number): Promise<Quote> {
   await wait(delayMs);
-  const monthlyPrice = monthlyPriceFor(answers.employees);
-  if (monthlyPrice === null || answers.employees === null) {
-    throw new QuoteError(`We cannot price ${answers.employees ?? 'no'} employees.`);
-  }
+  if (!hasOnlinePrice(answers.employees)) throw new QuoteUnavailableError(answers.employees);
+  const monthlyPrice = facts.monthlyPrice[answers.employees];
   if (!answers.coverStart) throw new QuoteError('The cover start date is missing.');
   const has = (id: CoverId) => answers.covers.includes(id);
   const quote: Quote = {
     id: newId(),
     key,
-    employees: answers.employees as EmployeeCount,
+    employees: answers.employees,
     monthlyPrice,
     cover: {
       covers: [...answers.covers],

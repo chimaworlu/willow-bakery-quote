@@ -1,5 +1,5 @@
 import { parseDateInput } from '../data/dates.ts';
-import { facts } from '../data/facts.ts';
+import { facts, hasOnlinePrice } from '../data/facts.ts';
 import { ACTIVITY_OPTIONS, CLAIMS_OPTIONS, COVER_OPTIONS } from '../data/options.ts';
 import { FIRST_STEP, isStepId, type StepId } from '../data/steps.ts';
 import { parseWholeNumber, parseWholePounds } from '../data/validation.ts';
@@ -115,7 +115,8 @@ export function sanitizeQuote(raw: unknown, answers: Answers | null): Quote | nu
     typeof q.id !== 'string' ||
     typeof q.key !== 'string' ||
     (answers !== null && q.key !== quoteKey(answers)) ||
-    (employees !== 2 && employees !== 3 && employees !== 4) ||
+    typeof employees !== 'number' ||
+    !hasOnlinePrice(employees) ||
     q.monthlyPrice !== facts.monthlyPrice[employees] ||
     typeof q.createdAt !== 'string' ||
     !cover ||

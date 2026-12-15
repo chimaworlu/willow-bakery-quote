@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MESSAGES } from '../data/validation.ts';
+import { MESSAGES, employeesNoPriceMessage } from '../data/validation.ts';
 import { quoteKey, type Quote } from '../services/pricing.ts';
 import type { Answers } from './answers.ts';
 import { editDraftFrom, quoteFailed, saveEdit, type PriceState } from './editAnswers.ts';
@@ -74,12 +74,11 @@ describe('edit panel', () => {
       expect(result).toEqual({ kind: 'invalid', errors: { employees: MESSAGES.employeesFormat } });
       expect(draft.employeesText).toBe(typed);
     }
-    for (const typed of ['1', '5']) {
-      const result = saveEdit(state, { ...editDraftFrom(answers), employeesText: typed });
-      expect(result).toEqual({ kind: 'invalid', errors: { employees: MESSAGES.employeesRange } });
+    for (const count of [1, 3, 5]) {
+      const result = saveEdit(state, { ...editDraftFrom(answers), employeesText: String(count) });
+      expect(result).toEqual({ kind: 'invalid', errors: { employees: employeesNoPriceMessage(count) } });
     }
     expect(MESSAGES.employeesFormat).toBe('Enter a whole number, like 4');
-    expect(MESSAGES.employeesRange).toBe('We can only price 2 to 4 employees');
   });
 
   it('Cancel or Escape discards: the draft is a copy, so the answers and the £65 quote stay', () => {

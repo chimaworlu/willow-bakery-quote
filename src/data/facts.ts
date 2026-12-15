@@ -6,8 +6,8 @@
 
 export type IsoDate = `${number}-${number}-${number}`;
 
-/** Employee numbers we can price. */
-export type EmployeeCount = 2 | 3 | 4;
+/** Employee numbers with an online price: the two the brief prices. */
+export type EmployeeCount = 2 | 4;
 
 export type Facts = {
   today: IsoDate;
@@ -51,11 +51,8 @@ export type Facts = {
   };
 };
 
-/**
- * Monthly price by number of employees. Only 2 (£65) and 4 (£82) come from
- * the brief. £73.50 for 3 is our own assumption: the midpoint of the two.
- */
-const monthlyPrice: Facts['monthlyPrice'] = { 2: 65, 3: 73.5, 4: 82 };
+/** Monthly price by number of employees, from the brief. No other count has a price. */
+const monthlyPrice: Facts['monthlyPrice'] = { 2: 65, 4: 82 };
 const correctedEmployees: EmployeeCount = 4;
 const instalments = 12;
 const monthly = monthlyPrice[correctedEmployees];
@@ -99,6 +96,16 @@ export const facts: Facts = {
     name: 'Alex Morgan',
   },
 };
+
+/** The employee counts with an online price, smallest first: [2, 4]. */
+export const PRICED_EMPLOYEES: readonly EmployeeCount[] = Object.keys(monthlyPrice)
+  .map(Number)
+  .sort((a, b) => a - b) as EmployeeCount[];
+
+/** True only for a count the brief prices (2 or 4). */
+export function hasOnlinePrice(employees: number | null): employees is EmployeeCount {
+  return employees !== null && (PRICED_EMPLOYEES as readonly number[]).includes(employees);
+}
 
 const gbpWhole = new Intl.NumberFormat('en-GB', {
   style: 'currency',

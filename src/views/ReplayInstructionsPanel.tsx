@@ -105,8 +105,8 @@ export function ReplayInstructionsPanel({ onClose }: ReplayInstructionsPanelProp
 
       <Section title="Assumptions">
         <p>
-          The brief gives prices for {initial} and {corrected} employees only, so 3 employees is priced at{' '}
-          {formatGBP(monthlyPrice[3])} (our midpoint). Answers are saved in this browser only, with no sign-in.
+          The brief gives prices for {initial} and {corrected} employees only, so the app quotes only those two. Any
+          other number shows a message with the next step. Answers are saved in this browser only, with no sign-in.
         </p>
       </Section>
 
@@ -122,8 +122,9 @@ export function ReplayInstructionsPanel({ onClose }: ReplayInstructionsPanelProp
             says what happens next.
           </li>
           <li>
-            The brief gives prices for {initial} and {corrected} employees only, so I assumed {formatGBP(monthlyPrice[3])}{' '}
-            for 3 and said so.
+            The brief gives prices for {initial} and {corrected} employees only, so the app quotes only those. For any
+            other headcount it says no online price is available and tells the customer to enter {initial} or{' '}
+            {corrected}.
           </li>
         </List>
       </Section>
@@ -136,8 +137,8 @@ export function ReplayInstructionsPanel({ onClose }: ReplayInstructionsPanelProp
           </li>
           <li>Let a customer resume on another device with an emailed link. Saving is in this browser only today.</li>
           <li>
-            Replace the simulated rating and payment with real services, and confirm the real price for 3 employees (we
-            assumed {formatGBP(monthlyPrice[3])}, the midpoint of the two prices in the brief).
+            Replace the simulated rating and payment with real services, and add a way to quote other headcounts, such
+            as a manual quote request.
           </li>
         </List>
       </Section>

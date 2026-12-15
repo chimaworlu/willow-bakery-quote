@@ -61,7 +61,7 @@ describe('acceptance', () => {
   });
 
   it('an edit that changes answers clears it; an edit with no real change keeps it', () => {
-    const changed = saveEdit(accepted, { ...editDraftFrom(answers), employeesText: '3' });
+    const changed = saveEdit(accepted, { ...editDraftFrom(answers), employeesText: '2' });
     expect(changed.kind).toBe('changed');
     if (changed.kind === 'changed') {
       expect(changed.state.acceptance).toBeNull();
@@ -89,9 +89,9 @@ describe('screen 11 facts', () => {
   it('12 equal monthly payments, the first due at checkout, no extra fees', () => {
     const at82 = paymentSchedule(82);
     expect(at82).toEqual({ instalments: 12, monthly: 82, total: 984, dueToday: 82, remaining: 11, extraFees: 0 });
-    const at7350 = paymentSchedule(73.5);
-    expect(at7350.total).toBe(882);
-    expect(formatGBP(at7350.dueToday)).toBe('£73.50');
+    const at65 = paymentSchedule(65);
+    expect(at65.total).toBe(780);
+    expect(formatGBP(at65.dueToday)).toBe('£65');
   });
 });
 
